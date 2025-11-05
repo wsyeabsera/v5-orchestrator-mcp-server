@@ -1,6 +1,6 @@
 import { callMcpTool } from './mcpClient.js';
 import { config } from '../config.js';
-import { OrchestratorExecution } from '../models/index.js';
+import { OrchestratorExecution, ConfidenceScore } from '../models/index.js';
 import { logger } from './logger.js';
 import {
   OrchestratorEventType,
@@ -8,6 +8,7 @@ import {
   sendSSEError,
   sendSSEComplete,
 } from './orchestratorStreamer.js';
+import { collectMetrics } from './metricsCollector.js';
 
 /**
  * Execution status codes
@@ -40,6 +41,112 @@ export interface OrchestratorConfig {
   errorHandling?: 'fail' | 'retry' | 'refine';
   maxRetries?: number;
   enableMemory?: boolean;
+}
+
+/**
+ * Extract confidence score from agent response
+ */
+function extractConfidenceScore(responseData: any, phase: 'thought' | 'plan' | 'execution' | 'summary'): {
+  score?: number;
+  scores?: any;
+  reasoning?: string;
+} {
+  try {
+    // Try various formats for confidence scores
+    if (responseData.confidence !== undefined) {
+      return { score: typeof responseData.confidence === 'number' ? responseData.confidence : undefined };
+    }
+    if (responseData.confidenceScore !== undefined) {
+      return { score: typeof responseData.confidenceScore === 'number' ? responseData.confidenceScore : undefined };
+    }
+    if (responseData.scores) {
+      return { scores: responseData.scores };
+    }
+    if (responseData.confidenceScores) {
+      return { scores: responseData.confidenceScores };
+    }
+    
+    // Check for nested confidence in thoughts array (thought phase)
+    if (phase === 'thought' && responseData.thoughts && Array.isArray(responseData.thoughts)) {
+      const thoughts = responseData.thoughts;
+      if (thoughts.length > 0 && thoughts[0].confidence !== undefined) {
+        const confidence = thoughts[0].confidence;
+        // Convert to 0-100 scale if it's 0-1
+        const score = typeof confidence === 'number' ? (confidence <= 1 ? confidence * 100 : confidence) : undefined;
+        if (score !== undefined) {
+          return { 
+            score,
+            reasoning: thoughts[0].reasoning || responseData.reasoning
+          };
+        }
+      }
+    }
+    
+    // Check for phase-specific confidence
+    if (responseData[phase]?.confidence !== undefined) {
+      const confidence = responseData[phase].confidence;
+      const score = typeof confidence === 'number' ? (confidence <= 1 ? confidence * 100 : confidence) : undefined;
+      return score !== undefined ? { score } : {};
+    }
+    
+    // Check for reasoning
+    const reasoning = responseData.reasoning || responseData.confidenceReasoning || responseData.explanation;
+    
+    return { reasoning };
+  } catch (error: any) {
+    logger.debug(`[extractConfidenceScore] Error extracting confidence:`, error);
+    return {};
+  }
+}
+
+/**
+ * Store confidence score for a phase
+ */
+async function storeConfidenceScore(
+  executionId: string,
+  orchestratorId: any,
+  phase: 'thought' | 'plan' | 'execution' | 'summary',
+  responseData: any,
+  agentConfigId?: string
+): Promise<void> {
+  try {
+    const confidenceData = extractConfidenceScore(responseData, phase);
+    
+    if (!confidenceData.score && !confidenceData.scores) {
+      // No confidence data found, skip
+      return;
+    }
+
+    // Build scores object
+    const scores: any = {};
+    if (confidenceData.score) {
+      scores[phase] = confidenceData.score;
+    } else if (confidenceData.scores) {
+      Object.assign(scores, confidenceData.scores);
+    }
+
+    // Only store if we have at least one score
+    if (Object.keys(scores).length > 0) {
+      await ConfidenceScore.create({
+        executionId,
+        orchestratorId,
+        scores,
+        phase,
+        agentConfigId,
+        reasoning: confidenceData.reasoning,
+        reportedAt: new Date(),
+      });
+
+      logger.debug(`[storeConfidenceScore] Stored confidence for phase: ${phase}`, {
+        executionId,
+        phase,
+        scores,
+      });
+    }
+  } catch (error: any) {
+    logger.warn(`[storeConfidenceScore] Error storing confidence score:`, error);
+    // Don't throw - confidence scoring is non-critical
+  }
 }
 
 /**
@@ -152,6 +259,15 @@ export async function runOrchestratorPipeline(
       status: 'planning',
     });
 
+    // Store confidence score for thought phase
+    await storeConfidenceScore(
+      executionId,
+      execution.orchestratorId,
+      'thought',
+      thoughtResult.data,
+      orchestratorConfig.agentConfigs.thought
+    );
+
     if (res) {
       sendSSEEvent(res, OrchestratorEventType.THOUGHT, {
         thoughtId,
@@ -244,6 +360,15 @@ export async function runOrchestratorPipeline(
       'timestamps.planCompleted': new Date(),
       status: 'executing',
     });
+
+    // Store confidence score for plan phase
+    await storeConfidenceScore(
+      executionId,
+      execution.orchestratorId,
+      'plan',
+      planResult.data,
+      orchestratorConfig.agentConfigs.plan
+    );
 
     if (res) {
       sendSSEEvent(res, OrchestratorEventType.PLAN, {
@@ -343,6 +468,15 @@ export async function runOrchestratorPipeline(
       taskId,
       'results.execution': executeResult.data,
     });
+
+    // Store confidence score for execution phase
+    await storeConfidenceScore(
+      executionId,
+      execution.orchestratorId,
+      'execution',
+      executeResult.data,
+      orchestratorConfig.agentConfigs.execute
+    );
 
     // Phase 4: Monitor Execution
     logger.info(`[Orchestrator Pipeline] Starting to monitor task execution`, {
@@ -470,6 +604,54 @@ export async function runOrchestratorPipeline(
       executionMessage: 'Orchestration completed successfully',
     });
 
+    // Store confidence score for summary phase
+    if (summaryResult.success && summaryResult.data) {
+      await storeConfidenceScore(
+        executionId,
+        execution.orchestratorId,
+        'summary',
+        summaryResult.data,
+        orchestratorConfig.agentConfigs.summary
+      );
+    }
+
+    // Store overall confidence score (completed phase)
+    const updatedExecution = await OrchestratorExecution.findById(executionId);
+    if (updatedExecution) {
+      // Collect all confidence scores to calculate overall
+      const confidenceScores = await ConfidenceScore.find({ executionId });
+      if (confidenceScores.length > 0) {
+        // Calculate average overall confidence
+        const overallScores = confidenceScores
+          .map(cs => {
+            if (cs.scores.overall) return cs.scores.overall;
+            if (cs.phase === 'thought' && cs.scores.thought) return cs.scores.thought;
+            if (cs.phase === 'plan' && cs.scores.plan) return cs.scores.plan;
+            if (cs.phase === 'execution' && cs.scores.execution) return cs.scores.execution;
+            if (cs.phase === 'summary' && cs.scores.summary) return cs.scores.summary;
+            return 0;
+          })
+          .filter(score => score > 0);
+        
+        if (overallScores.length > 0) {
+          const averageOverall = overallScores.reduce((a, b) => a + b, 0) / overallScores.length;
+          await ConfidenceScore.create({
+            executionId,
+            orchestratorId: execution.orchestratorId,
+            scores: { overall: averageOverall },
+            phase: 'completed',
+            reportedAt: new Date(),
+          });
+        }
+      }
+    }
+
+    // Collect performance metrics
+    await collectMetrics(executionId).catch((error) => {
+      logger.warn(`[Orchestrator Pipeline] Failed to collect metrics:`, error);
+      // Don't throw - metrics collection is non-critical
+    });
+
     if (res) {
       sendSSEEvent(res, OrchestratorEventType.SUMMARY, {
         summary: summaryText,
@@ -511,6 +693,12 @@ export async function runOrchestratorPipeline(
       },
       executionCode: ExecutionCode.ORCHESTRATION_FAILED,
       executionMessage: error.message || 'Orchestration failed',
+    });
+
+    // Collect performance metrics even for failed executions
+    await collectMetrics(executionId).catch((error) => {
+      logger.warn(`[Orchestrator Pipeline] Failed to collect metrics:`, error);
+      // Don't throw - metrics collection is non-critical
     });
 
     if (res) {

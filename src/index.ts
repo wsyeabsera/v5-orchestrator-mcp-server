@@ -103,7 +103,46 @@ app.post('/sse', async (req: Request, res: Response) => {
       }
 
       try {
-        // Handler does validation internally
+        // Check if streaming is requested (default to true for orchestrator)
+        const streamRequested = params?.arguments?.stream !== false; // Default to true
+        
+        // If streaming is requested, switch to SSE format
+        if (streamRequested) {
+          // Setup SSE headers
+          res.setHeader('Content-Type', 'text/event-stream');
+          res.setHeader('Cache-Control', 'no-cache');
+          res.setHeader('Connection', 'keep-alive');
+          res.setHeader('X-Accel-Buffering', 'no');
+
+          // Send initial JSON-RPC response
+          res.write(`data: ${JSON.stringify({
+            jsonrpc: '2.0',
+            id,
+            result: {
+              content: [],
+              streaming: true,
+            },
+          })}\n\n`);
+
+          // Pass response stream to tool handler
+          try {
+            await tool.handler(params?.arguments || {}, res);
+          } catch (error: any) {
+            res.write(`data: ${JSON.stringify({
+              jsonrpc: '2.0',
+              id,
+              error: {
+                code: -32603,
+                message: error.message || 'Tool execution error',
+              },
+            })}\n\n`);
+          }
+          
+          res.end();
+          return;
+        }
+
+        // Non-streaming: normal JSON response
         const result = await tool.handler(params?.arguments || {});
         
         return res.json({
@@ -378,12 +417,12 @@ app.get('/', (req: Request, res: Response) => {
     name: 'Orchestrator MCP Server',
     version: '1.0.0',
     description: 'Simple HTTP MCP Server with TypeScript and Mongoose',
-    endpoints: {
-      mcp: '/sse (POST)',
-      health: '/health',
-    },
+        endpoints: {
+          mcp: '/sse (POST)',
+          health: '/health',
+        },
     tools: Object.keys(allTools).length,
-    collections: ['orchestrators'],
+    collections: ['orchestrators', 'orchestratorexecutions', 'agentconfigs', 'availablemodels'],
   });
 });
 

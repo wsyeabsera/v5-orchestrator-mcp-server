@@ -1,6 +1,17 @@
 import { z } from 'zod';
 import { zodToJsonSchema } from 'zod-to-json-schema';
-import { Orchestrator } from '../models/index.js';
+import { Orchestrator, OrchestratorExecution } from '../models/index.js';
+import {
+  runOrchestratorPipeline,
+  OrchestratorConfig,
+} from '../utils/orchestratorPipeline.js';
+import {
+  createSuccessResponse,
+  createErrorResponse,
+  handleToolError,
+} from '../utils/toolHelpers.js';
+import { logger } from '../utils/logger.js';
+import { sendSSEComplete, sendSSEEvent, OrchestratorEventType } from '../utils/orchestratorStreamer.js';
 
 // Define schemas
 const createOrchestratorSchema = z.object({
@@ -30,6 +41,21 @@ const updateOrchestratorSchema = z.object({
 const deleteOrchestratorSchema = z.object({
   id: z.string().describe('Orchestrator ID'),
 });
+
+const executeOrchestrationSchema = z.object({
+      orchestratorId: z.string().describe('Orchestrator ID'),
+      userQuery: z.string().describe('User query to execute'),
+      conversationHistory: z
+        .array(
+          z.object({
+            role: z.enum(['user', 'assistant', 'system']),
+            content: z.string(),
+          })
+        )
+        .optional()
+        .describe('Previous conversation history for context'),
+      stream: z.boolean().optional().default(true).describe('Whether to use streaming (default: true, can be set to false for non-streaming)'),
+    });
 
 export const orchestratorTools = {
   create_orchestrator: {
@@ -216,6 +242,140 @@ export const orchestratorTools = {
           ],
           isError: true,
         };
+      }
+    },
+  },
+
+  execute_orchestration: {
+    description: 'Execute an orchestrator with a user query, running through thought, plan, execute, and summary phases. Streams results by default.',
+    inputSchema: zodToJsonSchema(executeOrchestrationSchema, { $refStrategy: 'none' }),
+    handler: async (args: z.infer<typeof executeOrchestrationSchema>, res?: any) => {
+      try {
+        const validatedArgs = executeOrchestrationSchema.parse(args);
+
+        // Get orchestrator
+        const orchestrator = await Orchestrator.findById(validatedArgs.orchestratorId);
+        if (!orchestrator) {
+          return createErrorResponse(`Orchestrator not found: ${validatedArgs.orchestratorId}`);
+        }
+
+        // Validate config
+        const config = orchestrator.config as OrchestratorConfig;
+        if (
+          !config?.agentConfigs ||
+          !config.agentConfigs.thought ||
+          !config.agentConfigs.plan ||
+          !config.agentConfigs.execute ||
+          !config.agentConfigs.summary
+        ) {
+          return createErrorResponse(
+            'Orchestrator config is missing required agentConfigs (thought, plan, execute, summary)'
+          );
+        }
+
+        // Set default timeouts if not configured
+        const timeouts = {
+          thought: config.timeouts?.thought || 60000,
+          plan: config.timeouts?.plan || 60000,
+          execute: config.timeouts?.execute || 300000,
+          summary: config.timeouts?.summary || 60000,
+          polling: config.timeouts?.polling || 2000,
+        };
+
+        const orchestratorConfig: OrchestratorConfig = {
+          agentConfigs: config.agentConfigs,
+          timeouts,
+          errorHandling: config.errorHandling || 'fail',
+          maxRetries: config.maxRetries || 0,
+          enableMemory: config.enableMemory || false,
+        };
+
+        // Create execution record
+        const execution = await OrchestratorExecution.create({
+          orchestratorId: orchestrator._id,
+          userQuery: validatedArgs.userQuery,
+          conversationHistory: validatedArgs.conversationHistory || [],
+          status: 'pending',
+          results: {},
+          timestamps: {},
+        });
+
+        const executionId = execution._id ? execution._id.toString() : String(execution._id);
+        logger.info(`[execute_orchestration] Created execution`, {
+          executionId,
+          orchestratorId: validatedArgs.orchestratorId,
+          stream: validatedArgs.stream,
+        });
+
+        // If streaming (res is provided), stream directly to response
+        if (res && validatedArgs.stream) {
+          try {
+            // Run pipeline and stream results directly
+            const result = await runOrchestratorPipeline(
+              executionId,
+              orchestratorConfig,
+              validatedArgs.userQuery,
+              validatedArgs.conversationHistory || [],
+              res // Pass response stream for direct streaming
+            );
+
+            // Get updated execution for final result
+            const updatedExecution = await OrchestratorExecution.findById(execution._id);
+            
+            // Send final completion event
+            sendSSEComplete(
+              res,
+              executionId,
+              result.executionCode,
+              result.executionMessage,
+              {
+                executionId,
+                orchestratorId: validatedArgs.orchestratorId,
+                status: updatedExecution?.status || 'completed',
+                results: result.results || updatedExecution?.results,
+                thoughtId: updatedExecution?.thoughtId,
+                planId: updatedExecution?.planId,
+                taskId: updatedExecution?.taskId,
+              }
+            );
+          } catch (error: any) {
+            // Send error via SSE
+            sendSSEEvent(res, OrchestratorEventType.ERROR, {
+              error: error.message || String(error),
+              executionId,
+              timestamp: new Date().toISOString(),
+            });
+          }
+          
+          // No return - streaming is handled via res
+          return;
+        }
+
+        // Non-streaming: run pipeline and return final result
+        const result = await runOrchestratorPipeline(
+          executionId,
+          orchestratorConfig,
+          validatedArgs.userQuery,
+          validatedArgs.conversationHistory || [],
+          undefined // No streaming
+        );
+
+        // Get updated execution
+        const updatedExecution = await OrchestratorExecution.findById(execution._id);
+
+        return createSuccessResponse({
+          executionId,
+          orchestratorId: validatedArgs.orchestratorId,
+          status: updatedExecution?.status || 'completed',
+          executionCode: result.executionCode,
+          executionMessage: result.executionMessage,
+          results: result.results || updatedExecution?.results,
+          thoughtId: updatedExecution?.thoughtId,
+          planId: updatedExecution?.planId,
+          taskId: updatedExecution?.taskId,
+        });
+      } catch (error: any) {
+        return handleToolError(error, 'executing orchestration');
       }
     },
   },

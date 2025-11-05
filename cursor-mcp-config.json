@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "waste-management": {
+      "url": "http://localhost:5000/sse",
+      "description": "Orchestrator Management MCP Server - Connects all the MCP servers together"
+    }
+  }
+}
+

@@ -157,7 +157,8 @@ export async function runOrchestratorPipeline(
   orchestratorConfig: OrchestratorConfig,
   userQuery: string,
   conversationHistory: Array<{ role: string; content: string }>,
-  res?: any // Optional SSE response stream for direct streaming
+  res?: any, // Optional SSE response stream for direct streaming
+  summaryFormat: 'brief' | 'detailed' | 'technical' = 'detailed' // Summary format preference
 ): Promise<{
   success: boolean;
   executionCode: string;
@@ -564,7 +565,7 @@ export async function runOrchestratorPipeline(
       'summarize_task',
       {
         taskId,
-        format: 'detailed',
+        format: summaryFormat,
         includeInsights: true,
         includeRecommendations: true,
       },

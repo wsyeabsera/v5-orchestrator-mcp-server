@@ -55,6 +55,7 @@ const executeOrchestrationSchema = z.object({
         .optional()
         .describe('Previous conversation history for context'),
       stream: z.boolean().optional().default(true).describe('Whether to use streaming (default: true, can be set to false for non-streaming)'),
+      summaryFormat: z.enum(['brief', 'detailed', 'technical']).optional().default('detailed').describe('Summary format: brief, detailed, or technical'),
     });
 
 export const orchestratorTools = {
@@ -316,7 +317,8 @@ export const orchestratorTools = {
               orchestratorConfig,
               validatedArgs.userQuery,
               validatedArgs.conversationHistory || [],
-              res // Pass response stream for direct streaming
+              res, // Pass response stream for direct streaming
+              validatedArgs.summaryFormat || 'detailed' // Pass summary format
             );
 
             // Get updated execution for final result
@@ -357,7 +359,8 @@ export const orchestratorTools = {
           orchestratorConfig,
           validatedArgs.userQuery,
           validatedArgs.conversationHistory || [],
-          undefined // No streaming
+          undefined, // No streaming
+          validatedArgs.summaryFormat || 'detailed' // Pass summary format
         );
 
         // Get updated execution

@@ -76,5 +76,35 @@ export const orchestratorExecutionTools = {
     },
   },
 
+  list_orchestration_executions: {
+    description: 'List orchestration execution runs with optional filters',
+    inputSchema: zodToJsonSchema(listOrchestrationsSchema, { $refStrategy: 'none' }),
+    handler: async (args: z.infer<typeof listOrchestrationsSchema>) => {
+      try {
+        const validatedArgs = listOrchestrationsSchema.parse(args);
+        const filter: any = {};
+
+        if (validatedArgs.orchestratorId) {
+          filter.orchestratorId = validatedArgs.orchestratorId;
+        }
+        if (validatedArgs.status) {
+          filter.status = validatedArgs.status;
+        }
+
+        const executions = await OrchestratorExecution.find(filter)
+          .sort({ startedAt: -1 })
+          .limit(validatedArgs.limit)
+          .skip(validatedArgs.skip);
+
+        return createSuccessResponse({
+          total: executions.length,
+          executions,
+        });
+      } catch (error: any) {
+        return handleToolError(error, 'listing orchestration executions');
+      }
+    },
+  },
+
 };
 

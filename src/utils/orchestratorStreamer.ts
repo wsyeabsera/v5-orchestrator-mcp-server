@@ -9,6 +9,11 @@ export enum OrchestratorEventType {
   SUMMARY = 'summary',
   ERROR = 'error',
   COMPLETE = 'complete',
+  // Test execution event types
+  TEST_STARTED = 'test_started',
+  TEST_PHASE = 'test_phase',
+  TEST_USER_INPUT_REQUIRED = 'test_user_input_required',
+  TEST_COMPLETE = 'test_complete',
 }
 
 /**

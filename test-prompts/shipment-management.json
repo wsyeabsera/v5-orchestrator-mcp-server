@@ -1,0 +1,340 @@
+[
+  {
+    "query": "Get the shipment with ID 6905db9211cc522275d5f018",
+    "name": "Get Shipment - By ID",
+    "description": "Test retrieving a shipment by its MongoDB ID",
+    "categories": ["shipment-management", "query"],
+    "tags": ["get", "shipment", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_shipment",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all shipments for facility with ID 6905db9211cc522275d5f013",
+    "name": "List Shipments - Filter by Facility ID",
+    "description": "Test listing shipments filtered by facility ID",
+    "categories": ["shipment-management", "query"],
+    "tags": ["list", "shipment", "filter", "facility-id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all shipments with license plate ABC-123",
+    "name": "List Shipments - Filter by License Plate",
+    "description": "Test listing shipments filtered by license plate",
+    "categories": ["shipment-management", "query"],
+    "tags": ["list", "shipment", "filter", "license-plate"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new shipment from source 'Manufacturing Plant A' to facility with ID 6905db9211cc522275d5f013, license plate XYZ-999, entry time 2025-11-05T10:00:00Z, exit time 2025-11-05T10:30:00Z, contract reference CNT-2025-001, contract ID 6905db9211cc522275d5f016",
+    "name": "Create Shipment - Complete with IDs",
+    "description": "Test creating a shipment with all required fields including facility and contract IDs",
+    "categories": ["shipment-management", "crud"],
+    "tags": ["create", "shipment", "complete", "ids"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 40000,
+      "expectedResults": {
+        "toolUsed": "create_shipment",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a shipment to facility with ID 6905db9211cc522275d5f013 with license plate XYZ-999",
+    "name": "Create Shipment - With User Inputs",
+    "description": "Test creating a shipment where orchestrator asks for missing required fields (exit_timestamp, source, contract_reference_id, contractId)",
+    "categories": ["shipment-management", "crud"],
+    "tags": ["create", "shipment", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "exit_timestamp",
+        "value": "2025-11-05T10:30:00.000Z",
+        "description": "Exit timestamp in ISO 8601 format",
+        "order": 1
+      },
+      {
+        "field": "source",
+        "value": "Manufacturing Plant A",
+        "description": "Source location of the shipment",
+        "order": 2
+      },
+      {
+        "field": "contract_reference_id",
+        "value": "CNT-2025-001",
+        "description": "Contract reference identifier",
+        "order": 3
+      },
+      {
+        "field": "contractId",
+        "value": "6905db9211cc522275d5f016",
+        "description": "Contract ID",
+        "order": 4
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "toolUsed": "create_shipment",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the shipment with ID 6905db9211cc522275d5f018 to change the exit timestamp to 2025-11-05T11:00:00Z",
+    "name": "Update Shipment - Exit Time by ID",
+    "description": "Test updating a shipment's exit timestamp using shipment ID",
+    "categories": ["shipment-management", "crud"],
+    "tags": ["update", "shipment", "timestamp", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all shipments from source 'Industrial District A'",
+    "name": "List Shipments - Filter by Source",
+    "description": "Test listing shipments filtered by source location",
+    "categories": ["shipment-management", "query"],
+    "tags": ["list", "shipment", "filter", "source"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all shipments for contract with ID 6905db9211cc522275d5f016",
+    "name": "List Shipments - Filter by Contract ID",
+    "description": "Test listing shipments filtered by contract ID",
+    "categories": ["shipment-management", "query"],
+    "tags": ["list", "shipment", "filter", "contract-id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a shipment",
+    "name": "Create Shipment - Minimal Query",
+    "description": "Test creating a shipment with minimal query - orchestrator will ask for all required fields",
+    "categories": ["shipment-management", "crud"],
+    "tags": ["create", "shipment", "minimal", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "facilityId",
+        "value": "6905db9211cc522275d5f013",
+        "description": "Facility ID where shipment is delivered",
+        "order": 1
+      },
+      {
+        "field": "license_plate",
+        "value": "XYZ-999",
+        "description": "License plate of the vehicle",
+        "order": 2
+      },
+      {
+        "field": "source",
+        "value": "Manufacturing Plant A",
+        "description": "Source location of the shipment",
+        "order": 3
+      },
+      {
+        "field": "entry_timestamp",
+        "value": "2025-11-05T10:00:00.000Z",
+        "description": "Entry timestamp in ISO 8601 format",
+        "order": 4
+      },
+      {
+        "field": "exit_timestamp",
+        "value": "2025-11-05T10:30:00.000Z",
+        "description": "Exit timestamp in ISO 8601 format",
+        "order": 5
+      },
+      {
+        "field": "contract_reference_id",
+        "value": "CNT-2025-001",
+        "description": "Contract reference identifier",
+        "order": 6
+      },
+      {
+        "field": "contractId",
+        "value": "6905db9211cc522275d5f016",
+        "description": "Contract ID",
+        "order": 7
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 90000,
+      "expectedResults": {
+        "toolUsed": "create_shipment",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a shipment to facility with ID 6905db9211cc522275d5f013",
+    "name": "Create Shipment - Partial Info",
+    "description": "Test creating a shipment with only facility ID - orchestrator will ask for remaining fields",
+    "categories": ["shipment-management", "crud"],
+    "tags": ["create", "shipment", "partial", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "license_plate",
+        "value": "XYZ-999",
+        "description": "License plate of the vehicle",
+        "order": 1
+      },
+      {
+        "field": "source",
+        "value": "Manufacturing Plant A",
+        "description": "Source location of the shipment",
+        "order": 2
+      },
+      {
+        "field": "entry_timestamp",
+        "value": "2025-11-05T10:00:00.000Z",
+        "description": "Entry timestamp in ISO 8601 format",
+        "order": 3
+      },
+      {
+        "field": "exit_timestamp",
+        "value": "2025-11-05T10:30:00.000Z",
+        "description": "Exit timestamp in ISO 8601 format",
+        "order": 4
+      },
+      {
+        "field": "contract_reference_id",
+        "value": "CNT-2025-001",
+        "description": "Contract reference identifier",
+        "order": 5
+      },
+      {
+        "field": "contractId",
+        "value": "6905db9211cc522275d5f016",
+        "description": "Contract ID",
+        "order": 6
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 75000,
+      "expectedResults": {
+        "toolUsed": "create_shipment",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  }
+]

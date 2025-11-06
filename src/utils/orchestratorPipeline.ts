@@ -9,6 +9,9 @@ import {
   sendSSEComplete,
 } from './orchestratorStreamer.js';
 import { collectMetrics } from './metricsCollector.js';
+import { generateExecutionEmbeddings } from '../services/embeddingService.js';
+import { enhancePrompt, getBasePrompt } from '../services/promptEnhancer.js';
+import { classifyQuery } from '../services/queryClassifier.js';
 
 /**
  * Execution status codes
@@ -19,6 +22,9 @@ export enum ExecutionCode {
   ORCHESTRATION_TIMEOUT = 'ORCHESTRATION_TIMEOUT',
   ORCHESTRATION_PAUSED = 'ORCHESTRATION_PAUSED',
   ORCHESTRATION_CANCELLED = 'ORCHESTRATION_CANCELLED',
+  // Phase-specific error codes
+  EXECUTION_PHASE_ERROR = 'EXECUTION_PHASE_ERROR',
+  SUMMARY_PHASE_ERROR = 'SUMMARY_PHASE_ERROR',
 }
 
 /**
@@ -172,6 +178,36 @@ export async function runOrchestratorPipeline(
   }
 
   try {
+    // Classify query before execution
+    const classification = await classifyQuery(
+      userQuery,
+      execution.orchestratorId.toString()
+    ).catch((error) => {
+      logger.warn(`[Orchestrator Pipeline] Failed to classify query:`, error);
+      return null;
+    });
+    
+    // Store classification in execution
+    if (classification) {
+      await execution.updateOne({
+        classification: {
+          category: classification.category,
+          complexity: classification.complexity,
+          confidence: classification.confidence,
+        },
+      });
+      
+      logger.info(`[Orchestrator Pipeline] Query classified as: ${classification.category} (${classification.complexity})`);
+      
+      // Use suggested config if available
+      if (classification.suggestedConfig?.agentConfigs) {
+        orchestratorConfig.agentConfigs = {
+          ...orchestratorConfig.agentConfigs,
+          ...classification.suggestedConfig.agentConfigs,
+        };
+      }
+    }
+    
     // Phase 1: Generate Thoughts
     logger.info(`[Orchestrator Pipeline] Starting thought generation`, {
       executionId,
@@ -192,6 +228,28 @@ export async function runOrchestratorPipeline(
       });
     }
 
+    // Enhance prompt for thought phase
+    const thoughtBasePrompt = await getBasePrompt(
+      orchestratorConfig.agentConfigs.thought,
+      'thought'
+    );
+    
+    const enhancedThoughtPrompt = await enhancePrompt(
+      thoughtBasePrompt,
+      userQuery,
+      execution.orchestratorId.toString(),
+      'thought',
+      {
+        includeFewShot: true,
+        includeContext: true,
+        maxFewShotExamples: 3,
+        useMetaPrompting: true,
+      }
+    ).catch((error) => {
+      logger.warn(`[Orchestrator Pipeline] Failed to enhance thought prompt:`, error);
+      return thoughtBasePrompt; // Fallback to base prompt
+    });
+
     logger.info(`[Orchestrator Pipeline] Calling generate_thoughts on agent server`, {
       executionId,
       serverUrl: config.agentMcpServerUrl,
@@ -206,6 +264,8 @@ export async function runOrchestratorPipeline(
         agentConfigId: orchestratorConfig.agentConfigs.thought,
         conversationHistory,
         enableToolSearch: true,
+        // TODO: Agent MCP server needs to support systemPrompt parameter
+        // systemPrompt: enhancedThoughtPrompt,
       },
       { timeout: orchestratorConfig.timeouts.thought }
     );
@@ -295,6 +355,28 @@ export async function runOrchestratorPipeline(
       });
     }
 
+    // Enhance prompt for plan phase
+    const planBasePrompt = await getBasePrompt(
+      orchestratorConfig.agentConfigs.plan,
+      'plan'
+    );
+    
+    const enhancedPlanPrompt = await enhancePrompt(
+      planBasePrompt,
+      userQuery,
+      execution.orchestratorId.toString(),
+      'plan',
+      {
+        includeFewShot: true,
+        includeContext: true,
+        maxFewShotExamples: 3,
+        useMetaPrompting: true,
+      }
+    ).catch((error) => {
+      logger.warn(`[Orchestrator Pipeline] Failed to enhance plan prompt:`, error);
+      return planBasePrompt; // Fallback to base prompt
+    });
+
     logger.info(`[Orchestrator Pipeline] Calling generate_plan on agent server`, {
       executionId,
       serverUrl: config.agentMcpServerUrl,
@@ -308,6 +390,8 @@ export async function runOrchestratorPipeline(
         thoughtId,
         agentConfigId: orchestratorConfig.agentConfigs.plan,
         enableToolSearch: true,
+        // TODO: Agent MCP server needs to support systemPrompt parameter
+        // systemPrompt: enhancedPlanPrompt,
       },
       { timeout: orchestratorConfig.timeouts.plan }
     );
@@ -400,6 +484,28 @@ export async function runOrchestratorPipeline(
       });
     }
 
+    // Enhance prompt for execution phase
+    const executionBasePrompt = await getBasePrompt(
+      orchestratorConfig.agentConfigs.execute,
+      'execution'
+    );
+    
+    const enhancedExecutionPrompt = await enhancePrompt(
+      executionBasePrompt,
+      userQuery,
+      execution.orchestratorId.toString(),
+      'execution',
+      {
+        includeFewShot: true,
+        includeContext: true,
+        maxFewShotExamples: 3,
+        useMetaPrompting: true,
+      }
+    ).catch((error) => {
+      logger.warn(`[Orchestrator Pipeline] Failed to enhance execution prompt:`, error);
+      return executionBasePrompt; // Fallback to base prompt
+    });
+
     logger.info(`[Orchestrator Pipeline] Calling execute_task on agent server`, {
       executionId,
       serverUrl: config.agentMcpServerUrl,
@@ -414,6 +520,8 @@ export async function runOrchestratorPipeline(
       {
         planId,
         agentConfigId: orchestratorConfig.agentConfigs.execute,
+        // TODO: Agent MCP server needs to support systemPrompt parameter
+        // systemPrompt: enhancedExecutionPrompt,
       },
       { timeout: orchestratorConfig.timeouts.execute }
     );
@@ -494,46 +602,22 @@ export async function runOrchestratorPipeline(
       res
     );
 
+    // Note: monitorTaskExecution now continues polling when paused until task completes or fails
+    // So monitoringResult.paused should never be true - the function will only return when task is completed/failed
+    // If it does return paused: true, it means the task timed out while paused
     if (monitoringResult.paused) {
-      // Instead of pausing, stream a message asking for the missing info
+      logger.error(`[Orchestrator Pipeline] Task execution timed out while paused waiting for user input`, {
+        executionId,
+        taskId,
+        pendingInputsCount: monitoringResult.pendingInputs?.length || 0,
+      });
+      
       const missingFields = (monitoringResult.pendingInputs || [])
         .map((input: any) => input.field || input.description || '')
         .filter(Boolean)
         .join(', ');
 
-      const message = `I need the following information to continue: ${missingFields}. Please provide these details and I'll complete the task.`;
-
-      if (res) {
-        sendSSEEvent(res, OrchestratorEventType.STEP, {
-          stepNumber: 0,
-          stepName: 'User Input Required',
-          status: 'waiting',
-          output: message,
-          executionId,
-          timestamp: new Date().toISOString(),
-          pendingInputs: monitoringResult.pendingInputs || [],
-        });
-      }
-
-      // Record as completed but note that user input was needed
-      await execution.updateOne({
-        status: 'completed',
-        'results.execution': {
-          ...monitoringResult.task,
-          requiresUserInput: true,
-          pendingInputs: monitoringResult.pendingInputs || [],
-        },
-      });
-
-      return {
-        success: true,
-        executionCode: ExecutionCode.ORCHESTRATION_SUCCESS,
-        executionMessage: message,
-        results: {
-          ...monitoringResult,
-          message,
-        },
-      };
+      throw new Error(`Task execution timed out while paused waiting for user input: ${missingFields}`);
     }
 
     // Phase 5: Generate Summary
@@ -542,6 +626,29 @@ export async function runOrchestratorPipeline(
       taskId,
       agentConfigId: orchestratorConfig.agentConfigs.summary,
     });
+    
+    // Enhance prompt for summary phase
+    const summaryBasePrompt = await getBasePrompt(
+      orchestratorConfig.agentConfigs.summary,
+      'summary'
+    );
+    
+    const enhancedSummaryPrompt = await enhancePrompt(
+      summaryBasePrompt,
+      userQuery,
+      execution.orchestratorId.toString(),
+      'summary',
+      {
+        includeFewShot: true,
+        includeContext: true,
+        maxFewShotExamples: 3,
+        useMetaPrompting: true,
+      }
+    ).catch((error) => {
+      logger.warn(`[Orchestrator Pipeline] Failed to enhance summary prompt:`, error);
+      return summaryBasePrompt; // Fallback to base prompt
+    });
+    
     await execution.updateOne({
       'timestamps.executionCompleted': new Date(),
       'timestamps.summaryStarted': new Date(),
@@ -568,6 +675,8 @@ export async function runOrchestratorPipeline(
         format: summaryFormat,
         includeInsights: true,
         includeRecommendations: true,
+        // TODO: Agent MCP server needs to support systemPrompt parameter
+        // systemPrompt: enhancedSummaryPrompt,
       },
       { timeout: orchestratorConfig.timeouts.summary }
     );
@@ -651,6 +760,12 @@ export async function runOrchestratorPipeline(
     await collectMetrics(executionId).catch((error) => {
       logger.warn(`[Orchestrator Pipeline] Failed to collect metrics:`, error);
       // Don't throw - metrics collection is non-critical
+    });
+
+    // Generate embeddings asynchronously (don't block)
+    generateExecutionEmbeddings(executionId).catch((error) => {
+      logger.error(`[Orchestrator Pipeline] Failed to generate embeddings:`, error);
+      // Don't throw - embedding generation is non-critical
     });
 
     if (res) {
@@ -819,15 +934,41 @@ async function monitorTaskExecution(
         pendingInputsCount: pendingInputs.length,
       });
 
-      return {
-        paused: true,
-        pendingInputs: Array.isArray(pendingInputs) ? pendingInputs.map((input: any) => ({
+      // Send USER_INPUT_REQUIRED event so test runner can handle it (only once per pause)
+      // Track if we've already sent the event for this pause to avoid spamming
+      const pauseKey = `${taskId}_${pendingInputs.length}`;
+      if (res && !(res._userInputEventSent && res._userInputEventSent[pauseKey])) {
+        const formattedPendingInputs = Array.isArray(pendingInputs) ? pendingInputs.map((input: any) => ({
           stepId: input.stepId || input.step_id || '',
           field: input.field || '',
           description: input.description || input.message || '',
-        })) : [],
-        task,
-      };
+        })) : [];
+        
+        sendSSEEvent(res, OrchestratorEventType.USER_INPUT_REQUIRED, {
+          taskId,
+          executionId,
+          pendingInputs: formattedPendingInputs,
+          timestamp: new Date().toISOString(),
+        });
+        
+        // Mark that we've sent the event for this pause
+        if (!res._userInputEventSent) {
+          res._userInputEventSent = {};
+        }
+        res._userInputEventSent[pauseKey] = true;
+      }
+
+      // Continue polling - don't return early, wait for user inputs to be provided
+      // The task will resume once inputs are provided, and we'll detect it on the next poll
+      logger.debug(`[Orchestrator Pipeline] Task paused, continuing to poll for resume`, {
+        executionId,
+        taskId,
+        pendingInputsCount: pendingInputs.length,
+      });
+      
+      // Wait a bit longer when paused to give time for user inputs to be provided
+      await new Promise((resolve) => setTimeout(resolve, pollingInterval * 2));
+      continue; // Continue polling loop - don't return, wait for task to resume
     }
 
     // Check if task is completed

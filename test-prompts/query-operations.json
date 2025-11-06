@@ -1,0 +1,122 @@
+[
+  {
+    "query": "Show me all facilities in Denver, CO",
+    "name": "Query - Facilities by Location",
+    "description": "Test natural language query for listing facilities by location",
+    "categories": ["query", "facility-management"],
+    "tags": ["query", "facility", "location", "natural-language"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "What shipments arrived at facility with ID 6905db9211cc522275d5f013?",
+    "name": "Query - Shipments by Facility ID",
+    "description": "Test natural language query for shipments using facility ID",
+    "categories": ["query", "shipment-management"],
+    "tags": ["query", "shipment", "facility-id", "natural-language"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all high-risk contaminants detected at facility with ID 6905db9211cc522275d5f013",
+    "name": "Query - High Risk Contaminants by Facility ID",
+    "description": "Test natural language query for high-risk contaminants using facility ID",
+    "categories": ["query", "contaminant-management"],
+    "tags": ["query", "contaminant", "risk", "facility-id", "natural-language"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Show me all inspections where delivery was not accepted for facility with ID 6905db9211cc522275d5f013",
+    "name": "Query - Rejected Deliveries by Facility ID",
+    "description": "Test natural language query for rejected delivery inspections using facility ID",
+    "categories": ["query", "inspection-management"],
+    "tags": ["query", "inspection", "rejected", "facility-id", "natural-language"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "What contracts exist for producer Green Industries Inc?",
+    "name": "Query - Contracts by Producer",
+    "description": "Test natural language query for contracts",
+    "categories": ["query", "contract-management"],
+    "tags": ["query", "contract", "producer", "natural-language"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get all contaminants for shipment with ID 6905db9211cc522275d5f018",
+    "name": "Query - Contaminants by Shipment ID",
+    "description": "Test natural language query for contaminants using shipment ID",
+    "categories": ["query", "contaminant-management"],
+    "tags": ["query", "contaminant", "shipment-id", "natural-language"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  }
+]

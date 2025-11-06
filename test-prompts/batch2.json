@@ -1,0 +1,963 @@
+[
+  {
+    "query": "Create a new inspection for facility with ID 6905db9211cc522275d5f013, delivery accepted: true, meets conditions: true, waste types: 60% Organic, 40% Plastic, heating value: 4500, producer: Green Industries Inc, contract reference: CNT-2025-001",
+    "name": "Create Inspection - Complete with ID",
+    "description": "Test creating an inspection with all required fields including facility ID",
+    "categories": [
+      "inspection-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "inspection",
+      "complete",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 40000,
+      "expectedResults": {
+        "toolUsed": "create_inspection",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasWasteTypes": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create an inspection for facility with ID 6905db9211cc522275d5f013",
+    "name": "Create Inspection - With User Inputs",
+    "description": "Test creating an inspection where orchestrator asks for missing required fields",
+    "categories": [
+      "inspection-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "inspection",
+      "user-input"
+    ],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "is_delivery_accepted",
+        "value": true,
+        "description": "Was the delivery accepted?",
+        "order": 1
+      },
+      {
+        "field": "does_delivery_meets_conditions",
+        "value": true,
+        "description": "Does delivery meet contract conditions?",
+        "order": 2
+      },
+      {
+        "field": "selected_wastetypes",
+        "value": [
+          {
+            "category": "Organic",
+            "percentage": "60"
+          },
+          {
+            "category": "Plastic",
+            "percentage": "40"
+          }
+        ],
+        "description": "Array of waste type breakdown objects",
+        "order": 3
+      },
+      {
+        "field": "heating_value_calculation",
+        "value": 4500,
+        "description": "Heating value in BTU or similar units",
+        "order": 4
+      },
+      {
+        "field": "waste_producer",
+        "value": "Green Industries Inc",
+        "description": "Name of the waste producer company",
+        "order": 5
+      },
+      {
+        "field": "contract_reference_id",
+        "value": "CNT-2025-001",
+        "description": "Contract reference code",
+        "order": 6
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "toolUsed": "create_inspection",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasWasteTypes": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the inspection with ID 6905db9211cc522275d5f01c to mark delivery as not meeting conditions",
+    "name": "Update Inspection - Conditions by ID",
+    "description": "Test updating an inspection's condition status using inspection ID",
+    "categories": [
+      "inspection-management",
+      "crud"
+    ],
+    "tags": [
+      "update",
+      "inspection",
+      "conditions",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all inspections for contract reference CNT-2025-001",
+    "name": "List Inspections - Filter by Contract Reference",
+    "description": "Test listing inspections filtered by contract reference ID",
+    "categories": [
+      "inspection-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "inspection",
+      "filter",
+      "contract-reference"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get the contaminant with ID 6905db9211cc522275d5f01a",
+    "name": "Get Contaminant - By ID",
+    "description": "Test retrieving a contaminant by its MongoDB ID",
+    "categories": [
+      "contaminant-management",
+      "query"
+    ],
+    "tags": [
+      "get",
+      "contaminant",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_contaminant",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasShipmentId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contaminants detected at facility with ID 6905db9211cc522275d5f013",
+    "name": "List Contaminants - Filter by Facility ID",
+    "description": "Test listing contaminants filtered by facility ID",
+    "categories": [
+      "contaminant-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "contaminant",
+      "filter",
+      "facility-id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contaminants for shipment with ID 6905db9211cc522275d5f018",
+    "name": "List Contaminants - Filter by Shipment ID",
+    "description": "Test listing contaminants filtered by shipment ID",
+    "categories": [
+      "contaminant-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "contaminant",
+      "filter",
+      "shipment-id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Record a contaminant detected at facility with ID 6905db9211cc522275d5f013 in shipment 6905db9211cc522275d5f018: waste item 'Hazardous Battery', material 'Lithium-Ion', detection time 2025-11-05T10:15:00Z, explosive level high, HCl level low, SO2 level medium, estimated size 2.5",
+    "name": "Create Contaminant - Complete with IDs",
+    "description": "Test creating a contaminant record with all required fields including facility and shipment IDs",
+    "categories": [
+      "contaminant-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "contaminant",
+      "complete",
+      "ids",
+      "risk-levels"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 40000,
+      "expectedResults": {
+        "toolUsed": "create_contaminant",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasShipmentId": true,
+        "hasRiskLevels": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Record a contaminant detected at facility with ID 6905db9211cc522275d5f013 in shipment 6905db9211cc522275d5f018",
+    "name": "Create Contaminant - With User Inputs",
+    "description": "Test creating a contaminant where orchestrator asks for missing required fields",
+    "categories": [
+      "contaminant-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "contaminant",
+      "user-input"
+    ],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "wasteItemDetected",
+        "value": "Hazardous Battery",
+        "description": "Waste item detected",
+        "order": 1
+      },
+      {
+        "field": "material",
+        "value": "Lithium-Ion",
+        "description": "Material type",
+        "order": 2
+      },
+      {
+        "field": "detection_time",
+        "value": "2025-11-05T10:15:00.000Z",
+        "description": "Detection time in ISO 8601 format",
+        "order": 3
+      },
+      {
+        "field": "explosive_level",
+        "value": "high",
+        "description": "Explosive level: low, medium, or high",
+        "order": 4
+      },
+      {
+        "field": "hcl_level",
+        "value": "low",
+        "description": "HCl level: low, medium, or high",
+        "order": 5
+      },
+      {
+        "field": "so2_level",
+        "value": "medium",
+        "description": "SO2 level: low, medium, or high",
+        "order": 6
+      },
+      {
+        "field": "estimated_size",
+        "value": 2.5,
+        "description": "Estimated size",
+        "order": 7
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "toolUsed": "create_contaminant",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasShipmentId": true,
+        "hasRiskLevels": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the contaminant with ID 6905db9211cc522275d5f01a to change explosive level to medium",
+    "name": "Update Contaminant - Risk Level by ID",
+    "description": "Test updating a contaminant's risk level using contaminant ID",
+    "categories": [
+      "contaminant-management",
+      "crud"
+    ],
+    "tags": [
+      "update",
+      "contaminant",
+      "risk-level",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contaminants with high explosive level",
+    "name": "List Contaminants - Filter by Risk Level",
+    "description": "Test listing contaminants filtered by explosive risk level",
+    "categories": [
+      "contaminant-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "contaminant",
+      "filter",
+      "risk",
+      "explosive"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Analyze the risk for shipment with ID 6905db9211cc522275d5f018",
+    "name": "Analyze Shipment Risk - By Shipment ID",
+    "description": "Test AI-powered risk analysis for a shipment using shipment ID",
+    "categories": [
+      "risk-analysis",
+      "ai-powered"
+    ],
+    "tags": [
+      "analyze",
+      "risk",
+      "shipment",
+      "ai",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "toolUsed": "analyze_shipment_risk",
+        "hasRiskScore": true,
+        "hasRiskFactors": true,
+        "hasRecommendedActions": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "risk-analysis",
+      "author": "system"
+    }
+  },
+  {
+    "query": "What is the risk assessment for the shipment that arrived at facility HAN with license plate ABC-123?",
+    "name": "Analyze Shipment Risk - Natural Language",
+    "description": "Test risk analysis with natural language query using facility short code and license plate",
+    "categories": [
+      "risk-analysis",
+      "ai-powered"
+    ],
+    "tags": [
+      "analyze",
+      "risk",
+      "shipment",
+      "natural-language"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 60000
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "risk-analysis",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new facility called 'Great Plains Waste Management' in Omaha, NE with code GPW-002, then create a contract between producer 'Advanced Manufacturing Corp' and this facility with waste code WC-MFG-2025-001",
+    "name": "Complex Workflow - Facility and Contract",
+    "description": "Test creating a facility and then using it in a contract creation",
+    "categories": [
+      "complex-workflow",
+      "multi-step"
+    ],
+    "tags": [
+      "facility",
+      "contract",
+      "workflow",
+      "multi-step"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "stepsCount": 2,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a shipment from source 'Manufacturing Plant A' to facility with ID 6905db9211cc522275d5f013 with license plate XYZ-999, entry time 2025-11-05T10:00:00Z, exit time 2025-11-05T10:30:00Z, contract reference CNT-2025-001, contract ID 6905db9211cc522275d5f016, then record an inspection for this shipment with delivery accepted true, meets conditions true, waste types 60% Organic and 40% Plastic, heating value 4500, producer Green Industries Inc",
+    "name": "Complex Workflow - Shipment and Inspection with IDs",
+    "description": "Test creating a shipment and then recording an inspection for it using real IDs",
+    "categories": [
+      "complex-workflow",
+      "multi-step"
+    ],
+    "tags": [
+      "shipment",
+      "inspection",
+      "workflow",
+      "multi-step",
+      "ids"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 80000,
+      "expectedResults": {
+        "stepsCount": 2,
+        "hasShipmentId": true,
+        "hasInspectionId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a shipment from 'Industrial District A' to facility with ID 6905db9211cc522275d5f013 with license plate DEF-456, entry time 2025-11-05T08:00:00Z, exit time 2025-11-05T10:00:00Z, contract reference CNT-2025-001, contract ID 6905db9211cc522275d5f016, then record a contaminant detected: waste item 'Hazardous Battery', material 'Lithium-Ion', detection time 2025-11-05T09:15:00Z, explosive level high, HCl level low, SO2 level medium, estimated size 2.5, then analyze the risk for this shipment",
+    "name": "Complex Workflow - Shipment, Contaminant, Risk Analysis with IDs",
+    "description": "Test complete workflow: create shipment, record contaminant, analyze risk using real IDs",
+    "categories": [
+      "complex-workflow",
+      "multi-step",
+      "risk-analysis"
+    ],
+    "tags": [
+      "shipment",
+      "contaminant",
+      "risk-analysis",
+      "workflow",
+      "complete",
+      "ids"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 120000,
+      "expectedResults": {
+        "stepsCount": 3,
+        "hasShipmentId": true,
+        "hasContaminantId": true,
+        "hasRiskAnalysis": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get the facility with ID 6905db9211cc522275d5f013, then list all shipments for this facility, then list all contaminants for the first shipment",
+    "name": "Complex Workflow - Query Chain with IDs",
+    "description": "Test querying facility, then its shipments, then contaminants using real IDs",
+    "categories": [
+      "complex-workflow",
+      "multi-step",
+      "query"
+    ],
+    "tags": [
+      "facility",
+      "shipment",
+      "contaminant",
+      "query",
+      "chain",
+      "ids"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "stepsCount": 3,
+        "hasFacilityData": true,
+        "hasShipments": true,
+        "hasContaminants": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new facility 'Sunset Valley Disposal' in Austin, TX with code SVD-003, create a contract between 'Petroleum Refining LLC' and this facility with waste code WC-PET-2025-003, create a shipment from 'Refinery Unit 3' to this facility with license plate AUS-PET-303, entry time 2025-11-05T12:00:00Z, exit time 2025-11-05T14:30:00Z, then record an inspection with delivery accepted true, meets conditions true, waste types 70% Petroleum waste, 20% Metal, 10% Other, heating value 6200, producer Petroleum Refining LLC, contract reference WC-PET-2025-003",
+    "name": "Complex Workflow - Complete Facility Setup",
+    "description": "Test complete facility setup workflow: facility, contract, shipment, inspection",
+    "categories": [
+      "complex-workflow",
+      "multi-step"
+    ],
+    "tags": [
+      "facility",
+      "contract",
+      "shipment",
+      "inspection",
+      "workflow",
+      "complete-setup"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 100000,
+      "expectedResults": {
+        "stepsCount": 4,
+        "hasFacilityId": true,
+        "hasContractId": true,
+        "hasShipmentId": true,
+        "hasInspectionId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Show me all facilities in Denver, CO",
+    "name": "Query - Facilities by Location",
+    "description": "Test natural language query for listing facilities by location",
+    "categories": [
+      "query",
+      "facility-management"
+    ],
+    "tags": [
+      "query",
+      "facility",
+      "location",
+      "natural-language"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "What shipments arrived at facility with ID 6905db9211cc522275d5f013?",
+    "name": "Query - Shipments by Facility ID",
+    "description": "Test natural language query for shipments using facility ID",
+    "categories": [
+      "query",
+      "shipment-management"
+    ],
+    "tags": [
+      "query",
+      "shipment",
+      "facility-id",
+      "natural-language"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all high-risk contaminants detected at facility with ID 6905db9211cc522275d5f013",
+    "name": "Query - High Risk Contaminants by Facility ID",
+    "description": "Test natural language query for high-risk contaminants using facility ID",
+    "categories": [
+      "query",
+      "contaminant-management"
+    ],
+    "tags": [
+      "query",
+      "contaminant",
+      "risk",
+      "facility-id",
+      "natural-language"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Show me all inspections where delivery was not accepted for facility with ID 6905db9211cc522275d5f013",
+    "name": "Query - Rejected Deliveries by Facility ID",
+    "description": "Test natural language query for rejected delivery inspections using facility ID",
+    "categories": [
+      "query",
+      "inspection-management"
+    ],
+    "tags": [
+      "query",
+      "inspection",
+      "rejected",
+      "facility-id",
+      "natural-language"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "What contracts exist for producer Green Industries Inc?",
+    "name": "Query - Contracts by Producer",
+    "description": "Test natural language query for contracts",
+    "categories": [
+      "query",
+      "contract-management"
+    ],
+    "tags": [
+      "query",
+      "contract",
+      "producer",
+      "natural-language"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get all contaminants for shipment with ID 6905db9211cc522275d5f018",
+    "name": "Query - Contaminants by Shipment ID",
+    "description": "Test natural language query for contaminants using shipment ID",
+    "categories": [
+      "query",
+      "contaminant-management"
+    ],
+    "tags": [
+      "query",
+      "contaminant",
+      "shipment-id",
+      "natural-language"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "query",
+      "author": "system"
+    }
+  }
+]

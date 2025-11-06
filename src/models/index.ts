@@ -5,3 +5,8 @@ export * from './OrchestratorExecution.js';
 export * from './ConfidenceScore.js';
 export * from './PerformanceMetrics.js';
 export * from './PerformanceBaseline.js';
+export * from './ExecutionPattern.js';
+export * from './ExecutionMemory.js';
+export * from './TestPrompt.js';
+export * from './TestSuite.js';
+export * from './TestRun.js';

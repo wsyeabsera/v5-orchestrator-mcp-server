@@ -1,0 +1,273 @@
+[
+  {
+    "query": "Get the inspection with ID 6905db9211cc522275d5f01c",
+    "name": "Get Inspection - By ID",
+    "description": "Test retrieving an inspection by its MongoDB ID",
+    "categories": ["inspection-management", "query"],
+    "tags": ["get", "inspection", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_inspection",
+        "hasId": true,
+        "hasFacilityId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all inspections for facility with ID 6905db9211cc522275d5f013",
+    "name": "List Inspections - Filter by Facility ID",
+    "description": "Test listing inspections filtered by facility ID",
+    "categories": ["inspection-management", "query"],
+    "tags": ["list", "inspection", "filter", "facility-id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all inspections where delivery was accepted",
+    "name": "List Inspections - Filter by Acceptance",
+    "description": "Test listing inspections filtered by delivery acceptance status",
+    "categories": ["inspection-management", "query"],
+    "tags": ["list", "inspection", "filter", "acceptance"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new inspection for facility with ID 6905db9211cc522275d5f013, delivery accepted: true, meets conditions: true, waste types: 60% Organic, 40% Plastic, heating value: 4500, producer: Green Industries Inc, contract reference: CNT-2025-001",
+    "name": "Create Inspection - Complete with ID",
+    "description": "Test creating an inspection with all required fields including facility ID",
+    "categories": ["inspection-management", "crud"],
+    "tags": ["create", "inspection", "complete", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 40000,
+      "expectedResults": {
+        "toolUsed": "create_inspection",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasWasteTypes": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create an inspection for facility with ID 6905db9211cc522275d5f013",
+    "name": "Create Inspection - With User Inputs",
+    "description": "Test creating an inspection where orchestrator asks for missing required fields",
+    "categories": ["inspection-management", "crud"],
+    "tags": ["create", "inspection", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "is_delivery_accepted",
+        "value": true,
+        "description": "Was the delivery accepted?",
+        "order": 1
+      },
+      {
+        "field": "does_delivery_meets_conditions",
+        "value": true,
+        "description": "Does delivery meet contract conditions?",
+        "order": 2
+      },
+      {
+        "field": "selected_wastetypes",
+        "value": [
+          { "category": "Organic", "percentage": "60" },
+          { "category": "Plastic", "percentage": "40" }
+        ],
+        "description": "Array of waste type breakdown objects",
+        "order": 3
+      },
+      {
+        "field": "heating_value_calculation",
+        "value": 4500,
+        "description": "Heating value in BTU or similar units",
+        "order": 4
+      },
+      {
+        "field": "waste_producer",
+        "value": "Green Industries Inc",
+        "description": "Name of the waste producer company",
+        "order": 5
+      },
+      {
+        "field": "contract_reference_id",
+        "value": "CNT-2025-001",
+        "description": "Contract reference code",
+        "order": 6
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "toolUsed": "create_inspection",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasWasteTypes": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the inspection with ID 6905db9211cc522275d5f01c to mark delivery as not meeting conditions",
+    "name": "Update Inspection - Conditions by ID",
+    "description": "Test updating an inspection's condition status using inspection ID",
+    "categories": ["inspection-management", "crud"],
+    "tags": ["update", "inspection", "conditions", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all inspections for contract reference CNT-2025-001",
+    "name": "List Inspections - Filter by Contract Reference",
+    "description": "Test listing inspections filtered by contract reference ID",
+    "categories": ["inspection-management", "query"],
+    "tags": ["list", "inspection", "filter", "contract-reference"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create an inspection",
+    "name": "Create Inspection - Minimal Query",
+    "description": "Test creating an inspection with minimal query - orchestrator will ask for all required fields",
+    "categories": ["inspection-management", "crud"],
+    "tags": ["create", "inspection", "minimal", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "facilityId",
+        "value": "6905db9211cc522275d5f013",
+        "description": "Facility ID where inspection takes place",
+        "order": 1
+      },
+      {
+        "field": "is_delivery_accepted",
+        "value": true,
+        "description": "Was the delivery accepted?",
+        "order": 2
+      },
+      {
+        "field": "does_delivery_meets_conditions",
+        "value": true,
+        "description": "Does delivery meet contract conditions?",
+        "order": 3
+      },
+      {
+        "field": "selected_wastetypes",
+        "value": [
+          { "category": "Organic", "percentage": "60" },
+          { "category": "Plastic", "percentage": "40" }
+        ],
+        "description": "Array of waste type breakdown objects",
+        "order": 4
+      },
+      {
+        "field": "heating_value_calculation",
+        "value": 4500,
+        "description": "Heating value in BTU or similar units",
+        "order": 5
+      },
+      {
+        "field": "waste_producer",
+        "value": "Green Industries Inc",
+        "description": "Name of the waste producer company",
+        "order": 6
+      },
+      {
+        "field": "contract_reference_id",
+        "value": "CNT-2025-001",
+        "description": "Contract reference code",
+        "order": 7
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 90000,
+      "expectedResults": {
+        "toolUsed": "create_inspection",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasWasteTypes": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  }
+]

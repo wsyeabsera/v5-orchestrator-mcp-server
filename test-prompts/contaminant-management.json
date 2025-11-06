@@ -1,0 +1,289 @@
+[
+  {
+    "query": "Get the contaminant with ID 6905db9211cc522275d5f01a",
+    "name": "Get Contaminant - By ID",
+    "description": "Test retrieving a contaminant by its MongoDB ID",
+    "categories": ["contaminant-management", "query"],
+    "tags": ["get", "contaminant", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_contaminant",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasShipmentId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contaminants detected at facility with ID 6905db9211cc522275d5f013",
+    "name": "List Contaminants - Filter by Facility ID",
+    "description": "Test listing contaminants filtered by facility ID",
+    "categories": ["contaminant-management", "query"],
+    "tags": ["list", "contaminant", "filter", "facility-id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contaminants for shipment with ID 6905db9211cc522275d5f018",
+    "name": "List Contaminants - Filter by Shipment ID",
+    "description": "Test listing contaminants filtered by shipment ID",
+    "categories": ["contaminant-management", "query"],
+    "tags": ["list", "contaminant", "filter", "shipment-id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Record a contaminant detected at facility with ID 6905db9211cc522275d5f013 in shipment 6905db9211cc522275d5f018: waste item 'Hazardous Battery', material 'Lithium-Ion', detection time 2025-11-05T10:15:00Z, explosive level high, HCl level low, SO2 level medium, estimated size 2.5",
+    "name": "Create Contaminant - Complete with IDs",
+    "description": "Test creating a contaminant record with all required fields including facility and shipment IDs",
+    "categories": ["contaminant-management", "crud"],
+    "tags": ["create", "contaminant", "complete", "ids", "risk-levels"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 40000,
+      "expectedResults": {
+        "toolUsed": "create_contaminant",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasShipmentId": true,
+        "hasRiskLevels": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Record a contaminant detected at facility with ID 6905db9211cc522275d5f013 in shipment 6905db9211cc522275d5f018",
+    "name": "Create Contaminant - With User Inputs",
+    "description": "Test creating a contaminant where orchestrator asks for missing required fields",
+    "categories": ["contaminant-management", "crud"],
+    "tags": ["create", "contaminant", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "wasteItemDetected",
+        "value": "Hazardous Battery",
+        "description": "Waste item detected",
+        "order": 1
+      },
+      {
+        "field": "material",
+        "value": "Lithium-Ion",
+        "description": "Material type",
+        "order": 2
+      },
+      {
+        "field": "detection_time",
+        "value": "2025-11-05T10:15:00.000Z",
+        "description": "Detection time in ISO 8601 format",
+        "order": 3
+      },
+      {
+        "field": "explosive_level",
+        "value": "high",
+        "description": "Explosive level: low, medium, or high",
+        "order": 4
+      },
+      {
+        "field": "hcl_level",
+        "value": "low",
+        "description": "HCl level: low, medium, or high",
+        "order": 5
+      },
+      {
+        "field": "so2_level",
+        "value": "medium",
+        "description": "SO2 level: low, medium, or high",
+        "order": 6
+      },
+      {
+        "field": "estimated_size",
+        "value": 2.5,
+        "description": "Estimated size",
+        "order": 7
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "toolUsed": "create_contaminant",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasShipmentId": true,
+        "hasRiskLevels": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the contaminant with ID 6905db9211cc522275d5f01a to change explosive level to medium",
+    "name": "Update Contaminant - Risk Level by ID",
+    "description": "Test updating a contaminant's risk level using contaminant ID",
+    "categories": ["contaminant-management", "crud"],
+    "tags": ["update", "contaminant", "risk-level", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contaminants with high explosive level",
+    "name": "List Contaminants - Filter by Risk Level",
+    "description": "Test listing contaminants filtered by explosive risk level",
+    "categories": ["contaminant-management", "query"],
+    "tags": ["list", "contaminant", "filter", "risk", "explosive"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Record a contaminant",
+    "name": "Create Contaminant - Minimal Query",
+    "description": "Test creating a contaminant with minimal query - orchestrator will ask for all required fields",
+    "categories": ["contaminant-management", "crud"],
+    "tags": ["create", "contaminant", "minimal", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "facilityId",
+        "value": "6905db9211cc522275d5f013",
+        "description": "Facility ID where contaminant was detected",
+        "order": 1
+      },
+      {
+        "field": "shipmentId",
+        "value": "6905db9211cc522275d5f018",
+        "description": "Shipment ID associated with the contaminant",
+        "order": 2
+      },
+      {
+        "field": "wasteItemDetected",
+        "value": "Hazardous Battery",
+        "description": "Waste item detected",
+        "order": 3
+      },
+      {
+        "field": "material",
+        "value": "Lithium-Ion",
+        "description": "Material type",
+        "order": 4
+      },
+      {
+        "field": "detection_time",
+        "value": "2025-11-05T10:15:00.000Z",
+        "description": "Detection time in ISO 8601 format",
+        "order": 5
+      },
+      {
+        "field": "explosive_level",
+        "value": "high",
+        "description": "Explosive level: low, medium, or high",
+        "order": 6
+      },
+      {
+        "field": "hcl_level",
+        "value": "low",
+        "description": "HCl level: low, medium, or high",
+        "order": 7
+      },
+      {
+        "field": "so2_level",
+        "value": "medium",
+        "description": "SO2 level: low, medium, or high",
+        "order": 8
+      },
+      {
+        "field": "estimated_size",
+        "value": 2.5,
+        "description": "Estimated size",
+        "order": 9
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 120000,
+      "expectedResults": {
+        "toolUsed": "create_contaminant",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasShipmentId": true,
+        "hasRiskLevels": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contaminant-management",
+      "author": "system"
+    }
+  }
+]

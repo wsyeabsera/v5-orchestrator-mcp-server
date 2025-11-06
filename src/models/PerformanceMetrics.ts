@@ -65,7 +65,7 @@ const PerformanceMetricsSchema = new Schema<IPerformanceMetrics>(
       type: Schema.Types.ObjectId,
       ref: 'OrchestratorExecution',
       required: true,
-      index: true,
+      // Indexed via schema.index() below
     },
     orchestratorId: {
       type: Schema.Types.ObjectId,

@@ -26,6 +26,11 @@ export interface IOrchestratorExecution extends Document {
   };
   executionCode?: string;
   executionMessage?: string;
+  classification?: {
+    category: string;
+    complexity: string;
+    confidence: number;
+  };
   startedAt: Date;
   completedAt?: Date;
   timestamps: {
@@ -110,6 +115,11 @@ const OrchestratorExecutionSchema = new Schema<IOrchestratorExecution>(
     },
     executionMessage: {
       type: String,
+    },
+    classification: {
+      category: String,
+      complexity: String,
+      confidence: Number,
     },
     startedAt: {
       type: Date,

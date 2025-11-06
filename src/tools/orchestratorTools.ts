@@ -11,6 +11,8 @@ import {
   handleToolError,
 } from '../utils/toolHelpers.js';
 import { logger } from '../utils/logger.js';
+import { classifyQuery } from '../services/queryClassifier.js';
+import { enhancePrompt, getBasePrompt } from '../services/promptEnhancer.js';
 import { sendSSEComplete, sendSSEEvent, OrchestratorEventType } from '../utils/orchestratorStreamer.js';
 
 // Define schemas
@@ -379,6 +381,68 @@ export const orchestratorTools = {
         });
       } catch (error: any) {
         return handleToolError(error, 'executing orchestration');
+      }
+    },
+  },
+
+  classify_query: {
+    description: 'Classify a user query and get optimal config recommendations',
+    inputSchema: zodToJsonSchema(z.object({
+      query: z.string().describe('User query to classify'),
+      orchestratorId: z.string().describe('Orchestrator ID'),
+    }), { $refStrategy: 'none' }),
+    handler: async (args: { query: string; orchestratorId: string }) => {
+      try {
+        const classification = await classifyQuery(args.query, args.orchestratorId);
+        return createSuccessResponse(classification);
+      } catch (error: any) {
+        return handleToolError(error, 'classifying query');
+      }
+    },
+  },
+
+  enhance_prompt: {
+    description: 'Enhance a system prompt with context and examples',
+    inputSchema: zodToJsonSchema(z.object({
+      basePrompt: z.string().describe('Base system prompt'),
+      userQuery: z.string().describe('Current user query'),
+      orchestratorId: z.string().describe('Orchestrator ID'),
+      phase: z.enum(['thought', 'plan', 'execution', 'summary']).describe('Phase to enhance prompt for'),
+      options: z.object({
+        includeFewShot: z.boolean().optional(),
+        includeContext: z.boolean().optional(),
+        maxFewShotExamples: z.number().optional(),
+        useMetaPrompting: z.boolean().optional(),
+      }).optional(),
+    }), { $refStrategy: 'none' }),
+    handler: async (args: {
+      basePrompt: string;
+      userQuery: string;
+      orchestratorId: string;
+      phase: 'thought' | 'plan' | 'execution' | 'summary';
+      options?: {
+        includeFewShot?: boolean;
+        includeContext?: boolean;
+        maxFewShotExamples?: number;
+        useMetaPrompting?: boolean;
+      };
+    }) => {
+      try {
+        const enhanced = await enhancePrompt(
+          args.basePrompt,
+          args.userQuery,
+          args.orchestratorId,
+          args.phase,
+          args.options || {}
+        );
+        
+        return createSuccessResponse({
+          enhancedPrompt: enhanced,
+          originalLength: args.basePrompt.length,
+          enhancedLength: enhanced.length,
+        });
+      } catch (error: any) {
+        return handleToolError(error, 'enhancing prompt');
       }
     },
   },

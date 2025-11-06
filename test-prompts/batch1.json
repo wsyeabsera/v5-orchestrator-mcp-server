@@ -1,0 +1,944 @@
+[
+  {
+    "query": "Get the facility with ID 6905db9211cc522275d5f013",
+    "name": "Get Facility - By ID",
+    "description": "Test retrieving a facility by its MongoDB ID",
+    "categories": [
+      "facility-management",
+      "query"
+    ],
+    "tags": [
+      "get",
+      "facility",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_facility",
+        "hasId": true,
+        "hasName": true,
+        "name": "Hannover"
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get the facility with short code HAN",
+    "name": "Get Facility - By Short Code",
+    "description": "Test retrieving a facility by short code (requires list then get)",
+    "categories": [
+      "facility-management",
+      "query"
+    ],
+    "tags": [
+      "get",
+      "facility",
+      "short-code"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all facilities in Denver, CO",
+    "name": "List Facilities - Filter by Location",
+    "description": "Test listing facilities filtered by location",
+    "categories": [
+      "facility-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "facility",
+      "filter",
+      "location"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new waste management facility called 'Pacific Coast Recycling Center' in San Diego, CA with short code PCR-001",
+    "name": "Create Facility - Complete",
+    "description": "Test creating a facility with all required fields in the query",
+    "categories": [
+      "facility-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "facility",
+      "complete"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000,
+      "expectedResults": {
+        "toolUsed": "create_facility",
+        "hasId": true,
+        "hasName": true,
+        "hasShortCode": true,
+        "hasLocation": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new waste management facility",
+    "name": "Create Facility - With User Inputs",
+    "description": "Test creating a facility where orchestrator asks for missing fields",
+    "categories": [
+      "facility-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "facility",
+      "user-input"
+    ],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "name",
+        "value": "Pacific Coast Recycling Center",
+        "description": "Full name of the facility",
+        "order": 1
+      },
+      {
+        "field": "shortCode",
+        "value": "PCR-001",
+        "description": "Short alphanumeric identifier for the facility",
+        "order": 2
+      },
+      {
+        "field": "location",
+        "value": "San Diego, CA",
+        "description": "Physical address or location description",
+        "order": 3
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 45000,
+      "expectedResults": {
+        "toolUsed": "create_facility",
+        "hasId": true,
+        "hasName": true,
+        "hasShortCode": true,
+        "hasLocation": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the facility with ID 6905db9211cc522275d5f013 to change its location to Los Angeles, CA",
+    "name": "Update Facility - Location by ID",
+    "description": "Test updating a facility's location using facility ID",
+    "categories": [
+      "facility-management",
+      "crud"
+    ],
+    "tags": [
+      "update",
+      "facility",
+      "location",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the facility with short code HAN to change its name to 'Hannover Updated'",
+    "name": "Update Facility - Name by Short Code",
+    "description": "Test updating a facility's name using short code",
+    "categories": [
+      "facility-management",
+      "crud"
+    ],
+    "tags": [
+      "update",
+      "facility",
+      "name",
+      "short-code"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 35000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Delete the facility with ID 6905db9211cc522275d5f013",
+    "name": "Delete Facility - By ID",
+    "description": "Test deleting a facility by ID",
+    "categories": [
+      "facility-management",
+      "crud"
+    ],
+    "tags": [
+      "delete",
+      "facility",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 20000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "low",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get the contract with ID 6905db9211cc522275d5f016",
+    "name": "Get Contract - By ID",
+    "description": "Test retrieving a contract by its MongoDB ID",
+    "categories": [
+      "contract-management",
+      "query"
+    ],
+    "tags": [
+      "get",
+      "contract",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_contract",
+        "hasId": true,
+        "hasProducerName": true,
+        "producerName": "ABC Waste Corp"
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contracts for producer 'Green Industries Inc'",
+    "name": "List Contracts - Filter by Producer",
+    "description": "Test listing contracts filtered by producer name",
+    "categories": [
+      "contract-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "contract",
+      "filter",
+      "producer"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new contract between producer 'Green Industries Inc' and debitor 'Central Waste Processing Hub' with waste code WC-2025-001",
+    "name": "Create Contract - Complete",
+    "description": "Test creating a contract with all required fields in query",
+    "categories": [
+      "contract-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "contract",
+      "complete"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000,
+      "expectedResults": {
+        "toolUsed": "create_contract",
+        "hasId": true,
+        "hasProducerName": true,
+        "hasDebitorName": true,
+        "hasWasteCode": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new contract",
+    "name": "Create Contract - With User Inputs",
+    "description": "Test creating a contract where orchestrator asks for missing fields",
+    "categories": [
+      "contract-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "contract",
+      "user-input"
+    ],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "producerName",
+        "value": "Green Industries Inc",
+        "description": "Name of the waste producer",
+        "order": 1
+      },
+      {
+        "field": "debitorName",
+        "value": "Central Waste Processing Hub",
+        "description": "Name of the facility/debitor",
+        "order": 2
+      },
+      {
+        "field": "wasteCode",
+        "value": "WC-2025-001",
+        "description": "Waste code identifier",
+        "order": 3
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 45000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the contract with ID 6905db9211cc522275d5f016 to change the producer name to 'Eco Industries LLC'",
+    "name": "Update Contract - Producer by ID",
+    "description": "Test updating a contract's producer name using contract ID",
+    "categories": [
+      "contract-management",
+      "crud"
+    ],
+    "tags": [
+      "update",
+      "contract",
+      "producer",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contracts with waste code WC-2025-001",
+    "name": "List Contracts - Filter by Waste Code",
+    "description": "Test listing contracts filtered by waste code",
+    "categories": [
+      "contract-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "contract",
+      "filter",
+      "waste-code"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get the shipment with ID 6905db9211cc522275d5f018",
+    "name": "Get Shipment - By ID",
+    "description": "Test retrieving a shipment by its MongoDB ID",
+    "categories": [
+      "shipment-management",
+      "query"
+    ],
+    "tags": [
+      "get",
+      "shipment",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_shipment",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all shipments for facility with ID 6905db9211cc522275d5f013",
+    "name": "List Shipments - Filter by Facility ID",
+    "description": "Test listing shipments filtered by facility ID",
+    "categories": [
+      "shipment-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "shipment",
+      "filter",
+      "facility-id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all shipments with license plate ABC-123",
+    "name": "List Shipments - Filter by License Plate",
+    "description": "Test listing shipments filtered by license plate",
+    "categories": [
+      "shipment-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "shipment",
+      "filter",
+      "license-plate"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new shipment from source 'Manufacturing Plant A' to facility with ID 6905db9211cc522275d5f013, license plate XYZ-999, entry time 2025-11-05T10:00:00Z, exit time 2025-11-05T10:30:00Z, contract reference CNT-2025-001, contract ID 6905db9211cc522275d5f016",
+    "name": "Create Shipment - Complete with IDs",
+    "description": "Test creating a shipment with all required fields including facility and contract IDs",
+    "categories": [
+      "shipment-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "shipment",
+      "complete",
+      "ids"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 40000,
+      "expectedResults": {
+        "toolUsed": "create_shipment",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a shipment to facility with ID 6905db9211cc522275d5f013 with license plate XYZ-999",
+    "name": "Create Shipment - With User Inputs",
+    "description": "Test creating a shipment where orchestrator asks for missing required fields",
+    "categories": [
+      "shipment-management",
+      "crud"
+    ],
+    "tags": [
+      "create",
+      "shipment",
+      "user-input"
+    ],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "source",
+        "value": "Manufacturing Plant A",
+        "description": "Source location of the shipment",
+        "order": 1
+      },
+      {
+        "field": "entry_timestamp",
+        "value": "2025-11-05T10:00:00.000Z",
+        "description": "Entry timestamp in ISO 8601 format",
+        "order": 2
+      },
+      {
+        "field": "exit_timestamp",
+        "value": "2025-11-05T10:30:00.000Z",
+        "description": "Exit timestamp in ISO 8601 format",
+        "order": 3
+      },
+      {
+        "field": "contract_reference_id",
+        "value": "CNT-2025-001",
+        "description": "Contract reference identifier",
+        "order": 4
+      },
+      {
+        "field": "contractId",
+        "value": "6905db9211cc522275d5f016",
+        "description": "Contract ID",
+        "order": 5
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "toolUsed": "create_shipment",
+        "hasId": true,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the shipment with ID 6905db9211cc522275d5f018 to change the exit timestamp to 2025-11-05T11:00:00Z",
+    "name": "Update Shipment - Exit Time by ID",
+    "description": "Test updating a shipment's exit timestamp using shipment ID",
+    "categories": [
+      "shipment-management",
+      "crud"
+    ],
+    "tags": [
+      "update",
+      "shipment",
+      "timestamp",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all shipments from source 'Industrial District A'",
+    "name": "List Shipments - Filter by Source",
+    "description": "Test listing shipments filtered by source location",
+    "categories": [
+      "shipment-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "shipment",
+      "filter",
+      "source"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all shipments for contract with ID 6905db9211cc522275d5f016",
+    "name": "List Shipments - Filter by Contract ID",
+    "description": "Test listing shipments filtered by contract ID",
+    "categories": [
+      "shipment-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "shipment",
+      "filter",
+      "contract-id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "shipment-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get the inspection with ID 6905db9211cc522275d5f01c",
+    "name": "Get Inspection - By ID",
+    "description": "Test retrieving an inspection by its MongoDB ID",
+    "categories": [
+      "inspection-management",
+      "query"
+    ],
+    "tags": [
+      "get",
+      "inspection",
+      "id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_inspection",
+        "hasId": true,
+        "hasFacilityId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all inspections for facility with ID 6905db9211cc522275d5f013",
+    "name": "List Inspections - Filter by Facility ID",
+    "description": "Test listing inspections filtered by facility ID",
+    "categories": [
+      "inspection-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "inspection",
+      "filter",
+      "facility-id"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all inspections where delivery was accepted",
+    "name": "List Inspections - Filter by Acceptance",
+    "description": "Test listing inspections filtered by delivery acceptance status",
+    "categories": [
+      "inspection-management",
+      "query"
+    ],
+    "tags": [
+      "list",
+      "inspection",
+      "filter",
+      "acceptance"
+    ],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": [
+        "thought",
+        "plan",
+        "execution",
+        "summary"
+      ],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "inspection-management",
+      "author": "system"
+    }
+  }
+]

@@ -1,0 +1,202 @@
+[
+  {
+    "query": "Get the contract with ID 6905db9211cc522275d5f016",
+    "name": "Get Contract - By ID",
+    "description": "Test retrieving a contract by its MongoDB ID",
+    "categories": ["contract-management", "query"],
+    "tags": ["get", "contract", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_contract",
+        "hasId": true,
+        "hasProducerName": true,
+        "producerName": "ABC Waste Corp"
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contracts for producer 'Green Industries Inc'",
+    "name": "List Contracts - Filter by Producer",
+    "description": "Test listing contracts filtered by producer name",
+    "categories": ["contract-management", "query"],
+    "tags": ["list", "contract", "filter", "producer"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new contract between producer 'Green Industries Inc' and debitor 'Central Waste Processing Hub' with waste code WC-2025-001",
+    "name": "Create Contract - Complete",
+    "description": "Test creating a contract with all required fields in query",
+    "categories": ["contract-management", "crud"],
+    "tags": ["create", "contract", "complete"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000,
+      "expectedResults": {
+        "toolUsed": "create_contract",
+        "hasId": true,
+        "hasProducerName": true,
+        "hasDebitorName": true,
+        "hasWasteCode": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new contract",
+    "name": "Create Contract - With User Inputs",
+    "description": "Test creating a contract where orchestrator asks for missing fields",
+    "categories": ["contract-management", "crud"],
+    "tags": ["create", "contract", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "producerName",
+        "value": "Green Industries Inc",
+        "description": "Name of the waste producer",
+        "order": 1
+      },
+      {
+        "field": "debitorName",
+        "value": "Central Waste Processing Hub",
+        "description": "Name of the facility/debitor",
+        "order": 2
+      },
+      {
+        "field": "wasteCode",
+        "value": "WC-2025-001",
+        "description": "Waste code identifier",
+        "order": 3
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 45000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the contract with ID 6905db9211cc522275d5f016 to change the producer name to 'Eco Industries LLC'",
+    "name": "Update Contract - Producer by ID",
+    "description": "Test updating a contract's producer name using contract ID",
+    "categories": ["contract-management", "crud"],
+    "tags": ["update", "contract", "producer", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all contracts with waste code WC-2025-001",
+    "name": "List Contracts - Filter by Waste Code",
+    "description": "Test listing contracts filtered by waste code",
+    "categories": ["contract-management", "query"],
+    "tags": ["list", "contract", "filter", "waste-code"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a contract",
+    "name": "Create Contract - Minimal Query",
+    "description": "Test creating a contract with minimal query - orchestrator will ask for all required fields",
+    "categories": ["contract-management", "crud"],
+    "tags": ["create", "contract", "minimal", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "producerName",
+        "value": "Green Industries Inc",
+        "description": "Name of the waste producer",
+        "order": 1
+      },
+      {
+        "field": "debitorName",
+        "value": "Central Waste Processing Hub",
+        "description": "Name of the facility/debitor",
+        "order": 2
+      },
+      {
+        "field": "wasteCode",
+        "value": "WC-2025-001",
+        "description": "Waste code identifier",
+        "order": 3
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "toolUsed": "create_contract",
+        "hasId": true,
+        "hasProducerName": true,
+        "hasDebitorName": true,
+        "hasWasteCode": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "contract-management",
+      "author": "system"
+    }
+  }
+]

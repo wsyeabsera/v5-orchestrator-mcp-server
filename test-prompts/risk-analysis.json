@@ -1,0 +1,48 @@
+[
+  {
+    "query": "Analyze the risk for shipment with ID 6905db9211cc522275d5f018",
+    "name": "Analyze Shipment Risk - By Shipment ID",
+    "description": "Test AI-powered risk analysis for a shipment using shipment ID",
+    "categories": ["risk-analysis", "ai-powered"],
+    "tags": ["analyze", "risk", "shipment", "ai", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "toolUsed": "analyze_shipment_risk",
+        "hasRiskScore": true,
+        "hasRiskFactors": true,
+        "hasRecommendedActions": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "risk-analysis",
+      "author": "system"
+    }
+  },
+  {
+    "query": "What is the risk assessment for the shipment that arrived at facility HAN with license plate ABC-123?",
+    "name": "Analyze Shipment Risk - Natural Language",
+    "description": "Test risk analysis with natural language query using facility short code and license plate",
+    "categories": ["risk-analysis", "ai-powered"],
+    "tags": ["analyze", "risk", "shipment", "natural-language"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 60000
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "risk-analysis",
+      "author": "system"
+    }
+  }
+]

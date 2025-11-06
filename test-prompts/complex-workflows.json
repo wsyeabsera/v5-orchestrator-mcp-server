@@ -1,0 +1,131 @@
+[
+  {
+    "query": "Create a new facility called 'Great Plains Waste Management' in Omaha, NE with code GPW-002, then create a contract between producer 'Advanced Manufacturing Corp' and this facility with waste code WC-MFG-2025-001",
+    "name": "Complex Workflow - Facility and Contract",
+    "description": "Test creating a facility and then using it in a contract creation",
+    "categories": ["complex-workflow", "multi-step"],
+    "tags": ["facility", "contract", "workflow", "multi-step"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "stepsCount": 2,
+        "hasFacilityId": true,
+        "hasContractId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a shipment from source 'Manufacturing Plant A' to facility with ID 6905db9211cc522275d5f013 with license plate XYZ-999, entry time 2025-11-05T10:00:00Z, exit time 2025-11-05T10:30:00Z, contract reference CNT-2025-001, contract ID 6905db9211cc522275d5f016, then record an inspection for this shipment with delivery accepted true, meets conditions true, waste types 60% Organic and 40% Plastic, heating value 4500, producer Green Industries Inc",
+    "name": "Complex Workflow - Shipment and Inspection with IDs",
+    "description": "Test creating a shipment and then recording an inspection for it using real IDs",
+    "categories": ["complex-workflow", "multi-step"],
+    "tags": ["shipment", "inspection", "workflow", "multi-step", "ids"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 80000,
+      "expectedResults": {
+        "stepsCount": 2,
+        "hasShipmentId": true,
+        "hasInspectionId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a shipment from 'Industrial District A' to facility with ID 6905db9211cc522275d5f013 with license plate DEF-456, entry time 2025-11-05T08:00:00Z, exit time 2025-11-05T10:00:00Z, contract reference CNT-2025-001, contract ID 6905db9211cc522275d5f016, then record a contaminant detected: waste item 'Hazardous Battery', material 'Lithium-Ion', detection time 2025-11-05T09:15:00Z, explosive level high, HCl level low, SO2 level medium, estimated size 2.5, then analyze the risk for this shipment",
+    "name": "Complex Workflow - Shipment, Contaminant, Risk Analysis with IDs",
+    "description": "Test complete workflow: create shipment, record contaminant, analyze risk using real IDs",
+    "categories": ["complex-workflow", "multi-step", "risk-analysis"],
+    "tags": ["shipment", "contaminant", "risk-analysis", "workflow", "complete", "ids"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 120000,
+      "expectedResults": {
+        "stepsCount": 3,
+        "hasShipmentId": true,
+        "hasContaminantId": true,
+        "hasRiskAnalysis": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get the facility with ID 6905db9211cc522275d5f013, then list all shipments for this facility, then list all contaminants for the first shipment",
+    "name": "Complex Workflow - Query Chain with IDs",
+    "description": "Test querying facility, then its shipments, then contaminants using real IDs",
+    "categories": ["complex-workflow", "multi-step", "query"],
+    "tags": ["facility", "shipment", "contaminant", "query", "chain", "ids"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 60000,
+      "expectedResults": {
+        "stepsCount": 3,
+        "hasFacilityData": true,
+        "hasShipments": true,
+        "hasContaminants": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new facility 'Sunset Valley Disposal' in Austin, TX with code SVD-003, create a contract between 'Petroleum Refining LLC' and this facility with waste code WC-PET-2025-003, create a shipment from 'Refinery Unit 3' to this facility with license plate AUS-PET-303, entry time 2025-11-05T12:00:00Z, exit time 2025-11-05T14:30:00Z, then record an inspection with delivery accepted true, meets conditions true, waste types 70% Petroleum waste, 20% Metal, 10% Other, heating value 6200, producer Petroleum Refining LLC, contract reference WC-PET-2025-003",
+    "name": "Complex Workflow - Complete Facility Setup",
+    "description": "Test complete facility setup workflow: facility, contract, shipment, inspection",
+    "categories": ["complex-workflow", "multi-step"],
+    "tags": ["facility", "contract", "shipment", "inspection", "workflow", "complete-setup"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 100000,
+      "expectedResults": {
+        "stepsCount": 4,
+        "hasFacilityId": true,
+        "hasContractId": true,
+        "hasShipmentId": true,
+        "hasInspectionId": true
+      }
+    },
+    "metadata": {
+      "difficulty": "hard",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "workflow",
+      "author": "system"
+    }
+  }
+]

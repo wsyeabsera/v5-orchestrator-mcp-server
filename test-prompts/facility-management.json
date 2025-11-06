@@ -1,0 +1,202 @@
+[
+  {
+    "query": "Get the facility with ID 6905db9211cc522275d5f013",
+    "name": "Get Facility - By ID",
+    "description": "Test retrieving a facility by its MongoDB ID",
+    "categories": ["facility-management", "query"],
+    "tags": ["get", "facility", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 20000,
+      "expectedResults": {
+        "toolUsed": "get_facility",
+        "hasId": true,
+        "hasName": true,
+        "name": "Hannover"
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Get the facility with short code HAN",
+    "name": "Get Facility - By Short Code",
+    "description": "Test retrieving a facility by short code (requires list then get)",
+    "categories": ["facility-management", "query"],
+    "tags": ["get", "facility", "short-code"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "List all facilities in Denver, CO",
+    "name": "List Facilities - Filter by Location",
+    "description": "Test listing facilities filtered by location",
+    "categories": ["facility-management", "query"],
+    "tags": ["list", "facility", "filter", "location"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 25000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new waste management facility called 'Pacific Coast Recycling Center' in San Diego, CA with short code PCR-001",
+    "name": "Create Facility - Complete",
+    "description": "Test creating a facility with all required fields in the query",
+    "categories": ["facility-management", "crud"],
+    "tags": ["create", "facility", "complete"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000,
+      "expectedResults": {
+        "toolUsed": "create_facility",
+        "hasId": true,
+        "hasName": true,
+        "hasShortCode": true,
+        "hasLocation": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Create a new waste management facility",
+    "name": "Create Facility - With User Inputs",
+    "description": "Test creating a facility where orchestrator asks for missing fields",
+    "categories": ["facility-management", "crud"],
+    "tags": ["create", "facility", "user-input"],
+    "version": "v1.0",
+    "userInputs": [
+      {
+        "field": "name",
+        "value": "Pacific Coast Recycling Center",
+        "description": "Full name of the facility",
+        "order": 1
+      },
+      {
+        "field": "shortCode",
+        "value": "PCR-001",
+        "description": "Short alphanumeric identifier for the facility",
+        "order": 2
+      },
+      {
+        "field": "location",
+        "value": "San Diego, CA",
+        "description": "Physical address or location description",
+        "order": 3
+      }
+    ],
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 45000,
+      "expectedResults": {
+        "toolUsed": "create_facility",
+        "hasId": true,
+        "hasName": true,
+        "hasShortCode": true,
+        "hasLocation": true
+      }
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "high",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the facility with ID 6905db9211cc522275d5f013 to change its location to Los Angeles, CA",
+    "name": "Update Facility - Location by ID",
+    "description": "Test updating a facility's location using facility ID",
+    "categories": ["facility-management", "crud"],
+    "tags": ["update", "facility", "location", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 30000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Update the facility with short code HAN to change its name to 'Hannover Updated'",
+    "name": "Update Facility - Name by Short Code",
+    "description": "Test updating a facility's name using short code",
+    "categories": ["facility-management", "crud"],
+    "tags": ["update", "facility", "name", "short-code"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 35000
+    },
+    "metadata": {
+      "difficulty": "medium",
+      "priority": "medium",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  },
+  {
+    "query": "Delete the facility with ID 6905db9211cc522275d5f013",
+    "name": "Delete Facility - By ID",
+    "description": "Test deleting a facility by ID",
+    "categories": ["facility-management", "crud"],
+    "tags": ["delete", "facility", "id"],
+    "version": "v1.0",
+    "expectedOutcome": {
+      "success": true,
+      "expectedPhases": ["thought", "plan", "execution", "summary"],
+      "maxDuration": 20000
+    },
+    "metadata": {
+      "difficulty": "easy",
+      "priority": "low",
+      "source": "synthetic",
+      "domain": "facility-management",
+      "author": "system"
+    }
+  }
+]

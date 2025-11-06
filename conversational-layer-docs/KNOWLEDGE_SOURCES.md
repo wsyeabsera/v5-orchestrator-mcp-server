@@ -460,3 +460,24 @@ sequenceDiagram
 - **Basis**: Raw data (facilities, contracts, shipments, etc.)
 - **Pinecone**: Millions of vector embeddings for semantic search
 
+## Knowledge Synthesis
+
+The Conversational Server synthesizes knowledge from all sources into actionable insights. See [Knowledge Synthesis](./KNOWLEDGE_SYNTHESIS.md) for detailed information on:
+
+- **Synthesis Process**: How knowledge from multiple sources is combined
+- **Conflict Resolution**: How conflicts between sources are resolved
+- **Prioritization**: How knowledge is ranked by reliability and relevance
+- **Insight Generation**: How raw knowledge becomes actionable rules
+
+### Synthesis Example
+
+When processing a query, the system:
+
+1. **Queries All Sources**: Orchestrator patterns, agents performance, basis data, Pinecone embeddings
+2. **Identifies Agreements**: Finds where sources agree (high confidence)
+3. **Resolves Conflicts**: Uses recency, reliability, evidence strength to resolve conflicts
+4. **Prioritizes Knowledge**: Ranks by relevance, reliability, recency, evidence, success rate
+5. **Generates Insights**: Creates validation rules, enrichment suggestions, error predictions
+
+This synthesis enables the Conversational Server to make intelligent decisions based on comprehensive knowledge from all sources.
+

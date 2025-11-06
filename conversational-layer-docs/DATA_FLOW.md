@@ -306,6 +306,101 @@ sequenceDiagram
     end
 ```
 
+## Advanced Flow: Query Classification and Optimization
+
+### Classification and Optimization Flow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Conv as Conversational Server
+    participant Cache as Cache
+    participant Orch as Orchestrator
+    participant Agents as Agents
+    
+    User->>Conv: Query
+    Conv->>Conv: Classify Query
+    Conv->>Cache: Check Cached Patterns
+    Cache-->>Conv: Cached Patterns (if available)
+    Conv->>Orch: Query Similar Executions
+    Orch-->>Conv: Similar Executions
+    Conv->>Conv: Determine Category & Complexity
+    Conv->>Conv: Select Optimal Config
+    Conv->>Conv: Optimize Query Structure
+    Conv->>Conv: Apply Category-Specific Rules
+    Conv->>User: Stream Progress
+    Conv->>Orch: Optimized Query
+```
+
+## Advanced Flow: Knowledge Synthesis
+
+### Knowledge Synthesis Flow
+
+```mermaid
+sequenceDiagram
+    participant Conv as Conversational Server
+    participant Orch as Orchestrator
+    participant Agents as Agents
+    participant Basis as Basis
+    participant Synthesizer as Knowledge Synthesizer
+    
+    Note over Conv: Parallel Knowledge Queries
+    Conv->>Orch: Query Patterns
+    Conv->>Agents: Query Performance
+    Conv->>Basis: Validate Data
+    
+    Orch-->>Conv: Patterns
+    Agents-->>Conv: Performance
+    Basis-->>Conv: Validation
+    
+    Conv->>Synthesizer: All Knowledge
+    Synthesizer->>Synthesizer: Resolve Conflicts
+    Synthesizer->>Synthesizer: Prioritize Knowledge
+    Synthesizer->>Synthesizer: Generate Insights
+    Synthesizer-->>Conv: Synthesized Insights
+    Conv->>Conv: Apply to Query
+```
+
+## Advanced Flow: Confidence-Based Processing
+
+### Confidence-Guided Flow
+
+```mermaid
+flowchart TD
+    Query[User Query] --> Classify[Classify Query]
+    Classify --> Score[Calculate Confidence]
+    Score --> High{Confidence<br/>>= 70?}
+    High -->|Yes| Auto[Auto-Process]
+    High -->|No| Medium{Confidence<br/>>= 50?}
+    Medium -->|Yes| Confirm[Request Confirmation]
+    Medium -->|No| Clarify[Request Clarification]
+    Auto --> Execute[Execute]
+    Confirm --> Execute
+    Clarify --> Execute
+```
+
+## Advanced Flow: Caching and Fallback
+
+### Caching and Fallback Flow
+
+```mermaid
+sequenceDiagram
+    participant Conv as Conversational Server
+    participant L1Cache as L1 Cache
+    participant L2Cache as L2 Cache
+    participant Source as Knowledge Source
+    
+    Conv->>L1Cache: Check Cache
+    L1Cache-->>Conv: Cache Miss
+    Conv->>L2Cache: Check Cache
+    L2Cache-->>Conv: Cache Miss
+    Conv->>Source: Query Source
+    Source-->>Conv: Timeout/Error
+    Conv->>Conv: Use Fallback Strategy
+    Conv->>Conv: Use Default Rules
+    Conv->>Conv: Continue Processing
+```
+
 ## Data Flow Summary
 
 ### Key Flows
@@ -316,12 +411,27 @@ sequenceDiagram
 4. **Enrichment Flow**: Query enriched with context, preferences, and inferred parameters
 5. **Context Flow**: Conversation history maintained and used for reference resolution
 6. **Response Flow**: Results flow back through layers to user
+7. **Classification Flow**: Query classified by type and complexity for optimal processing
+8. **Synthesis Flow**: Knowledge from multiple sources synthesized into insights
+9. **Optimization Flow**: Query optimized to match successful patterns
+10. **Caching Flow**: Frequently accessed knowledge cached for performance
+11. **Streaming Flow**: Real-time progress streamed to users
+12. **Fallback Flow**: Graceful degradation when knowledge unavailable
 
 ### Performance Characteristics
 
-- **Validation Time**: <200ms (parallel schema checks)
-- **Knowledge Query Time**: <300ms (parallel queries to all servers)
-- **Enrichment Time**: <100ms (local processing)
-- **Total Pre-processing**: <500ms end-to-end
+- **Validation Time**: <200ms (parallel schema checks, cached when possible)
+- **Knowledge Query Time**: <300ms (parallel queries to all servers, cached when available)
+- **Enrichment Time**: <100ms (local processing, cached patterns)
+- **Classification Time**: <50ms (cached patterns, fast matching)
+- **Synthesis Time**: <100ms (local processing, cached knowledge)
+- **Optimization Time**: <50ms (pattern matching, cached optimizations)
+- **Total Pre-processing**: <500ms end-to-end (with caching)
 - **Orchestrator Execution**: Variable (depends on query complexity)
+
+### Caching Impact
+
+- **Cache Hit Rate**: Target 80%+ for frequently accessed knowledge
+- **Latency Reduction**: 90%+ reduction for cached data (<10ms vs. 50-300ms)
+- **Load Reduction**: 80%+ reduction in queries to knowledge sources
 

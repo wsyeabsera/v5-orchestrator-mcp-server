@@ -83,12 +83,46 @@ The Conversational Server:
 - **Maintains conversation context** for multi-turn interactions
 - **Streams results** back to clients with validation feedback
 
+## Core Capabilities
+
+The Conversational Server implements a comprehensive set of capabilities:
+
+### Intelligent Processing
+- **Query Classification**: Categorizes queries by type and complexity for optimal processing
+- **Confidence Scoring**: Quantifies reliability of all decisions to guide processing
+- **Knowledge Synthesis**: Combines knowledge from multiple sources into actionable insights
+- **Query Optimization**: Transforms queries to match successful patterns and improve outcomes
+
+### Resilience and Performance
+- **Fallback Mechanisms**: Graceful degradation when knowledge sources are unavailable
+- **Caching Strategy**: Caches frequently accessed knowledge for fast response times
+- **Streaming Support**: Real-time feedback during validation and enrichment
+- **Error Recovery**: Handles errors gracefully and recovers automatically
+
+### Core Concepts
+- **Pre-flight Validation**: Comprehensive validation before execution
+- **Error Anticipation**: Predicts and prevents errors proactively
+- **Input Enrichment**: Automatically enriches queries with context
+- **Fulfillment Verification**: Verifies all prerequisites are met
+- **Query Refinement**: Improves queries through clarification
+- **Context Management**: Maintains conversation context across turns
+
 ## Documentation
 
+### Core Documentation
 - [Architecture](./ARCHITECTURE.md) - System architecture and component overview
 - [Integration](./INTEGRATION.md) - How it integrates with existing servers
 - [Knowledge Sources](./KNOWLEDGE_SOURCES.md) - Data and knowledge it leverages
 - [Core Concepts](./CORE_CONCEPTS.md) - Key concepts and capabilities
 - [Data Flow](./DATA_FLOW.md) - Request and data flow diagrams
 - [Purpose and Goals](./PURPOSE_AND_GOALS.md) - Problem statement and objectives
+
+### Advanced Concepts
+- [Query Classification](./QUERY_CLASSIFICATION.md) - Query categorization and routing
+- [Confidence Scoring](./CONFIDENCE_SCORING.md) - Confidence mechanisms and thresholds
+- [Knowledge Synthesis](./KNOWLEDGE_SYNTHESIS.md) - Combining knowledge from multiple sources
+- [Fallback Mechanisms](./FALLBACK_MECHANISMS.md) - Error recovery and graceful degradation
+- [Caching Strategy](./CACHING_STRATEGY.md) - Caching approach and performance optimization
+- [Streaming Support](./STREAMING_SUPPORT.md) - Real-time feedback and progress streaming
+- [Query Optimization](./QUERY_OPTIMIZATION.md) - Query transformation and improvement
 

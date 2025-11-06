@@ -297,6 +297,56 @@ graph LR
     style Refine fill:#a29bfe
 ```
 
+## Integration with Advanced Concepts
+
+### Query Classification Integration
+- **Category-Specific Validation**: Different validation rules per category
+- **Complexity-Based Processing**: Simple queries fast-tracked, complex queries get comprehensive validation
+- **Pattern Matching**: Match queries against category-specific patterns
+- See [Query Classification](./QUERY_CLASSIFICATION.md) for details
+
+### Confidence Scoring Integration
+- **Validation Confidence**: Score confidence in validation decisions
+- **Enrichment Confidence**: Score confidence in enrichment decisions
+- **Error Prediction Confidence**: Score confidence in error predictions
+- **Decision Thresholds**: Use confidence to guide auto-process vs. confirm vs. clarify
+- See [Confidence Scoring](./CONFIDENCE_SCORING.md) for details
+
+### Knowledge Synthesis Integration
+- **Multi-Source Knowledge**: Combine knowledge from all sources
+- **Conflict Resolution**: Resolve conflicts between sources
+- **Prioritization**: Rank knowledge by reliability
+- **Insight Generation**: Transform knowledge into actionable rules
+- See [Knowledge Synthesis](./KNOWLEDGE_SYNTHESIS.md) for details
+
+### Fallback Mechanisms Integration
+- **Unavailable Sources**: Use cached knowledge or defaults
+- **Low Confidence**: Request confirmation or clarification
+- **Processing Errors**: Recover gracefully and continue
+- **Graceful Degradation**: Reduce functionality rather than failing
+- See [Fallback Mechanisms](./FALLBACK_MECHANISMS.md) for details
+
+### Caching Integration
+- **Fast Access**: Cached knowledge available in <10ms
+- **Availability**: Knowledge available when sources down
+- **Performance**: 90%+ latency reduction for cached data
+- **Load Reduction**: 80%+ reduction in source queries
+- See [Caching Strategy](./CACHING_STRATEGY.md) for details
+
+### Streaming Integration
+- **Real-Time Feedback**: Stream validation and enrichment progress
+- **Transparency**: Users see what system is doing
+- **Interactive**: Users can provide input during processing
+- **Better UX**: Immediate feedback reduces perceived wait time
+- See [Streaming Support](./STREAMING_SUPPORT.md) for details
+
+### Query Optimization Integration
+- **Pattern Matching**: Transform queries to match successful patterns
+- **Ambiguity Resolution**: Resolve ambiguities through transformation
+- **Learned Optimizations**: Apply optimizations from historical data
+- **Success Rate Improvement**: Optimized queries have higher success rates
+- See [Query Optimization](./QUERY_OPTIMIZATION.md) for details
+
 ## Success Criteria
 
 Each concept contributes to the overall goal of 99% accuracy:
@@ -307,4 +357,11 @@ Each concept contributes to the overall goal of 99% accuracy:
 - **Fulfillment Verification**: Prevents 100% of "not found" errors
 - **Query Refinement**: Resolves 80%+ of ambiguities
 - **Context Management**: Enables natural multi-turn conversations
+- **Query Classification**: Routes 95%+ of queries to optimal configurations
+- **Confidence Scoring**: Achieves 85%+ calibration accuracy
+- **Knowledge Synthesis**: Synthesizes insights with 90%+ reliability
+- **Fallback Mechanisms**: Maintains 99%+ availability despite failures
+- **Caching**: Achieves 80%+ cache hit rate
+- **Streaming**: Provides real-time feedback with <5ms overhead per event
+- **Query Optimization**: Improves success rates by 15%+ through optimization
 

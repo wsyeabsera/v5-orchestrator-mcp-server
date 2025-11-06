@@ -106,6 +106,42 @@ graph LR
 - Suggests preventive measures
 - Flags high-risk queries
 
+### 5. Query Classifier
+- Classifies queries by type (analytical, creative, procedural, etc.)
+- Assesses complexity (simple, medium, complex)
+- Routes to optimal configurations
+- Applies category-specific validation rules
+
+### 6. Knowledge Synthesizer
+- Combines knowledge from multiple sources
+- Resolves conflicts between knowledge sources
+- Prioritizes knowledge by reliability
+- Synthesizes into actionable insights
+
+### 7. Query Optimizer
+- Transforms queries to match successful patterns
+- Resolves ambiguities through transformation
+- Applies learned optimizations
+- Normalizes query structure
+
+### 8. Confidence Scorer
+- Scores confidence in validation decisions
+- Scores confidence in enrichment decisions
+- Scores confidence in error predictions
+- Uses confidence thresholds for decision-making
+
+### 9. Cache Manager
+- Manages cached knowledge
+- Handles cache invalidation
+- Provides fallback when sources unavailable
+- Optimizes cache performance
+
+### 10. Streaming Manager
+- Streams validation progress to users
+- Streams enrichment steps
+- Streams clarification questions
+- Provides real-time feedback
+
 ## Data Flow Architecture
 
 ### Request Flow
@@ -203,4 +239,29 @@ graph TB
 - **Database**: MongoDB (conversation context)
 - **Vector DB**: Pinecone (semantic search)
 - **Communication**: JSON-RPC 2.0 over HTTP/SSE
+- **Caching**: Redis (L2 cache) + In-memory (L1 cache)
+- **Streaming**: Server-Sent Events (SSE)
+
+## Advanced Components
+
+### Query Classification System
+The Query Classifier analyzes queries to determine category and complexity, enabling category-specific validation and optimization. See [Query Classification](./QUERY_CLASSIFICATION.md) for details.
+
+### Confidence Scoring System
+The Confidence Scorer quantifies the reliability of all decisions, enabling informed decision-making and appropriate fallback strategies. See [Confidence Scoring](./CONFIDENCE_SCORING.md) for details.
+
+### Knowledge Synthesis Engine
+The Knowledge Synthesizer combines knowledge from orchestrator, agents, and basis servers, resolving conflicts and prioritizing by reliability. See [Knowledge Synthesis](./KNOWLEDGE_SYNTHESIS.md) for details.
+
+### Fallback System
+The Fallback Manager handles unavailable knowledge sources, low confidence decisions, and processing errors with graceful degradation. See [Fallback Mechanisms](./FALLBACK_MECHANISMS.md) for details.
+
+### Caching System
+The Cache Manager optimizes performance by caching frequently accessed knowledge, tool schemas, and validation results. See [Caching Strategy](./CACHING_STRATEGY.md) for details.
+
+### Streaming System
+The Streaming Manager provides real-time feedback to users during validation, enrichment, and error anticipation. See [Streaming Support](./STREAMING_SUPPORT.md) for details.
+
+### Query Optimization Engine
+The Query Optimizer transforms queries to match successful patterns, resolve ambiguities, and apply learned optimizations. See [Query Optimization](./QUERY_OPTIMIZATION.md) for details.
 

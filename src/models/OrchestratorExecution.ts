@@ -43,6 +43,20 @@ export interface IOrchestratorExecution extends Document {
     summaryStarted?: Date;
     summaryCompleted?: Date;
   };
+  metrics?: {
+    apiCalls?: number;
+    tokenUsage?: {
+      input?: number;
+      output?: number;
+      total?: number;
+    };
+    phaseMetrics?: {
+      thought?: { apiCalls?: number; inputTokens?: number; outputTokens?: number };
+      plan?: { apiCalls?: number; inputTokens?: number; outputTokens?: number };
+      execution?: { apiCalls?: number; inputTokens?: number; outputTokens?: number };
+      summary?: { apiCalls?: number; inputTokens?: number; outputTokens?: number };
+    };
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -138,6 +152,36 @@ const OrchestratorExecutionSchema = new Schema<IOrchestratorExecution>(
       executionCompleted: Date,
       summaryStarted: Date,
       summaryCompleted: Date,
+    },
+    metrics: {
+      apiCalls: Number,
+      tokenUsage: {
+        input: Number,
+        output: Number,
+        total: Number,
+      },
+      phaseMetrics: {
+        thought: {
+          apiCalls: Number,
+          inputTokens: Number,
+          outputTokens: Number,
+        },
+        plan: {
+          apiCalls: Number,
+          inputTokens: Number,
+          outputTokens: Number,
+        },
+        execution: {
+          apiCalls: Number,
+          inputTokens: Number,
+          outputTokens: Number,
+        },
+        summary: {
+          apiCalls: Number,
+          inputTokens: Number,
+          outputTokens: Number,
+        },
+      },
     },
   },
   {

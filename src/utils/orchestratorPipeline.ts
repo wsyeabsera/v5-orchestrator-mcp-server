@@ -1,6 +1,6 @@
 import { callMcpTool } from './mcpClient.js';
 import { config } from '../config.js';
-import { OrchestratorExecution, ConfidenceScore } from '../models/index.js';
+import { OrchestratorExecution, ConfidenceScore, PerformanceMetrics } from '../models/index.js';
 import { logger } from './logger.js';
 import {
   OrchestratorEventType,
@@ -12,6 +12,9 @@ import { collectMetrics } from './metricsCollector.js';
 import { generateExecutionEmbeddings } from '../services/embeddingService.js';
 import { enhancePrompt, getBasePrompt } from '../services/promptEnhancer.js';
 import { classifyQuery } from '../services/queryClassifier.js';
+import { findSimilarExecutions } from '../services/searchService.js';
+import { performanceTools } from '../tools/performanceTools.js';
+import { createMemory } from '../services/memoryService.js';
 
 /**
  * Execution status codes
@@ -177,7 +180,48 @@ export async function runOrchestratorPipeline(
     throw new Error(`Execution not found: ${executionId}`);
   }
 
+  // Track metrics during execution
+  const executionMetrics = {
+    apiCalls: 0,
+    tokenUsage: {
+      input: 0,
+      output: 0,
+      total: 0,
+    },
+    phaseMetrics: {
+      thought: { apiCalls: 0, inputTokens: 0, outputTokens: 0 },
+      plan: { apiCalls: 0, inputTokens: 0, outputTokens: 0 },
+      execution: { apiCalls: 0, inputTokens: 0, outputTokens: 0 },
+      summary: { apiCalls: 0, inputTokens: 0, outputTokens: 0 },
+    },
+  };
+
+  // Helper function to estimate tokens (rough approximation: ~4 characters per token)
+  const estimateTokens = (text: string): number => {
+    if (!text) return 0;
+    return Math.ceil(text.length / 4);
+  };
+
   try {
+    // Pre-fetch similar executions for context (Phase 4)
+    logger.info(`[Orchestrator Pipeline] Pre-fetching similar executions for context`);
+    const similarExecutions = await findSimilarExecutions(
+      userQuery,
+      5,
+      {
+        orchestratorId: execution.orchestratorId.toString(),
+        status: 'completed',
+        type: 'combined',
+      }
+    ).catch((error) => {
+      logger.warn(`[Orchestrator Pipeline] Failed to pre-fetch similar executions:`, error);
+      return [];
+    });
+    
+    if (similarExecutions.length > 0) {
+      logger.info(`[Orchestrator Pipeline] Found ${similarExecutions.length} similar executions for context`);
+    }
+
     // Classify query before execution
     const classification = await classifyQuery(
       userQuery,
@@ -256,6 +300,12 @@ export async function runOrchestratorPipeline(
       timeout: orchestratorConfig.timeouts.thought,
     });
 
+    // Estimate input tokens for thought phase
+    const thoughtInputText = `${enhancedThoughtPrompt}\n${userQuery}\n${JSON.stringify(conversationHistory)}`;
+    executionMetrics.phaseMetrics.thought.inputTokens = estimateTokens(thoughtInputText);
+    executionMetrics.apiCalls++;
+    executionMetrics.phaseMetrics.thought.apiCalls++;
+
     const thoughtResult = await callMcpTool(
       config.agentMcpServerUrl,
       'generate_thoughts',
@@ -264,11 +314,16 @@ export async function runOrchestratorPipeline(
         agentConfigId: orchestratorConfig.agentConfigs.thought,
         conversationHistory,
         enableToolSearch: true,
-        // TODO: Agent MCP server needs to support systemPrompt parameter
-        // systemPrompt: enhancedThoughtPrompt,
+        systemPrompt: enhancedThoughtPrompt,
       },
       { timeout: orchestratorConfig.timeouts.thought }
     );
+
+    // Estimate output tokens for thought phase
+    if (thoughtResult.success && thoughtResult.data) {
+      const thoughtOutputText = JSON.stringify(thoughtResult.data);
+      executionMetrics.phaseMetrics.thought.outputTokens = estimateTokens(thoughtOutputText);
+    }
 
     logger.info(`[Orchestrator Pipeline] Thought generation result`, {
       executionId,
@@ -383,6 +438,12 @@ export async function runOrchestratorPipeline(
       timeout: orchestratorConfig.timeouts.plan,
     });
 
+    // Estimate input tokens for plan phase
+    const planInputText = `${enhancedPlanPrompt}\n${JSON.stringify(thoughtResult.data)}`;
+    executionMetrics.phaseMetrics.plan.inputTokens = estimateTokens(planInputText);
+    executionMetrics.apiCalls++;
+    executionMetrics.phaseMetrics.plan.apiCalls++;
+
     const planResult = await callMcpTool(
       config.agentMcpServerUrl,
       'generate_plan',
@@ -390,11 +451,16 @@ export async function runOrchestratorPipeline(
         thoughtId,
         agentConfigId: orchestratorConfig.agentConfigs.plan,
         enableToolSearch: true,
-        // TODO: Agent MCP server needs to support systemPrompt parameter
-        // systemPrompt: enhancedPlanPrompt,
+        systemPrompt: enhancedPlanPrompt,
       },
       { timeout: orchestratorConfig.timeouts.plan }
     );
+
+    // Estimate output tokens for plan phase
+    if (planResult.success && planResult.data) {
+      const planOutputText = JSON.stringify(planResult.data);
+      executionMetrics.phaseMetrics.plan.outputTokens = estimateTokens(planOutputText);
+    }
 
     logger.info(`[Orchestrator Pipeline] Plan generation result`, {
       executionId,
@@ -514,17 +580,28 @@ export async function runOrchestratorPipeline(
       agentConfigId: orchestratorConfig.agentConfigs.execute,
     });
 
+    // Estimate input tokens for execution phase
+    const executionInputText = `${enhancedExecutionPrompt}\n${JSON.stringify(planResult.data)}`;
+    executionMetrics.phaseMetrics.execution.inputTokens = estimateTokens(executionInputText);
+    executionMetrics.apiCalls++;
+    executionMetrics.phaseMetrics.execution.apiCalls++;
+
     const executeResult = await callMcpTool(
       config.agentMcpServerUrl,
       'execute_task',
       {
         planId,
         agentConfigId: orchestratorConfig.agentConfigs.execute,
-        // TODO: Agent MCP server needs to support systemPrompt parameter
-        // systemPrompt: enhancedExecutionPrompt,
+        systemPrompt: enhancedExecutionPrompt,
       },
       { timeout: orchestratorConfig.timeouts.execute }
     );
+
+    // Estimate output tokens for execution phase (task execution may have multiple steps)
+    if (executeResult.success && executeResult.data) {
+      const executionOutputText = JSON.stringify(executeResult.data);
+      executionMetrics.phaseMetrics.execution.outputTokens = estimateTokens(executionOutputText);
+    }
 
     logger.info(`[Orchestrator Pipeline] Task execution result`, {
       executionId,
@@ -667,6 +744,12 @@ export async function runOrchestratorPipeline(
       timeout: orchestratorConfig.timeouts.summary,
     });
 
+    // Estimate input tokens for summary phase
+    const summaryInputText = `${enhancedSummaryPrompt}\n${JSON.stringify(executeResult.data)}`;
+    executionMetrics.phaseMetrics.summary.inputTokens = estimateTokens(summaryInputText);
+    executionMetrics.apiCalls++;
+    executionMetrics.phaseMetrics.summary.apiCalls++;
+
     const summaryResult = await callMcpTool(
       config.agentMcpServerUrl,
       'summarize_task',
@@ -675,11 +758,18 @@ export async function runOrchestratorPipeline(
         format: summaryFormat,
         includeInsights: true,
         includeRecommendations: true,
-        // TODO: Agent MCP server needs to support systemPrompt parameter
-        // systemPrompt: enhancedSummaryPrompt,
+        systemPrompt: enhancedSummaryPrompt,
       },
       { timeout: orchestratorConfig.timeouts.summary }
     );
+
+    // Estimate output tokens for summary phase
+    if (summaryResult.success && summaryResult.data) {
+      const summaryOutputText = typeof summaryResult.data === 'string' 
+        ? summaryResult.data 
+        : JSON.stringify(summaryResult.data);
+      executionMetrics.phaseMetrics.summary.outputTokens = estimateTokens(summaryOutputText);
+    }
 
     logger.info(`[Orchestrator Pipeline] Summary generation result`, {
       executionId,
@@ -756,17 +846,156 @@ export async function runOrchestratorPipeline(
       }
     }
 
+    // Calculate total token usage
+    executionMetrics.tokenUsage.input = 
+      executionMetrics.phaseMetrics.thought.inputTokens +
+      executionMetrics.phaseMetrics.plan.inputTokens +
+      executionMetrics.phaseMetrics.execution.inputTokens +
+      executionMetrics.phaseMetrics.summary.inputTokens;
+    
+    executionMetrics.tokenUsage.output = 
+      executionMetrics.phaseMetrics.thought.outputTokens +
+      executionMetrics.phaseMetrics.plan.outputTokens +
+      executionMetrics.phaseMetrics.execution.outputTokens +
+      executionMetrics.phaseMetrics.summary.outputTokens;
+    
+    executionMetrics.tokenUsage.total = 
+      executionMetrics.tokenUsage.input + executionMetrics.tokenUsage.output;
+
+    // Store metrics in execution for later collection
+    try {
+      await execution.updateOne({
+        $set: {
+          'metrics.apiCalls': executionMetrics.apiCalls,
+          'metrics.tokenUsage': executionMetrics.tokenUsage,
+          'metrics.phaseMetrics': executionMetrics.phaseMetrics,
+        },
+      });
+      logger.info(`[Orchestrator Pipeline] Stored execution metrics`, {
+        executionId,
+        apiCalls: executionMetrics.apiCalls,
+        totalTokens: executionMetrics.tokenUsage.total,
+      });
+    } catch (error: any) {
+      logger.error(`[Orchestrator Pipeline] Failed to store execution metrics:`, {
+        executionId,
+        error: error.message,
+        stack: error.stack,
+        errorName: error.name,
+      });
+      // Continue - metrics storage failure shouldn't block execution
+    }
+
     // Collect performance metrics
-    await collectMetrics(executionId).catch((error) => {
-      logger.warn(`[Orchestrator Pipeline] Failed to collect metrics:`, error);
+    await collectMetrics(executionId).catch((error: any) => {
+      logger.error(`[Orchestrator Pipeline] Failed to collect metrics:`, {
+        executionId,
+        error: error.message,
+        stack: error.stack,
+        errorName: error.name,
+      });
       // Don't throw - metrics collection is non-critical
     });
 
+    // Call performance tools to capture detailed metrics (Phase 3)
+    try {
+      const metrics = await PerformanceMetrics.findOne({ executionId });
+      if (metrics) {
+        await performanceTools.capture_performance_metrics.handler({
+          executionId,
+          metrics: {
+            execution: {
+              status: metrics.execution.status,
+              latency: metrics.execution.latency,
+            },
+            resources: metrics.resources,
+            quality: metrics.quality,
+            confidence: metrics.confidence,
+          },
+        });
+        logger.info(`[Orchestrator Pipeline] Captured performance metrics via tools`, {
+          executionId,
+          status: metrics.execution.status,
+        });
+      } else {
+        logger.warn(`[Orchestrator Pipeline] No PerformanceMetrics found for execution`, {
+          executionId,
+        });
+      }
+    } catch (error: any) {
+      logger.error(`[Orchestrator Pipeline] Failed to capture performance metrics via tools:`, {
+        executionId,
+        error: error.message,
+        stack: error.stack,
+        errorName: error.name,
+      });
+      // Don't throw - performance tool integration is non-critical
+    }
+
     // Generate embeddings asynchronously (don't block)
-    generateExecutionEmbeddings(executionId).catch((error) => {
-      logger.error(`[Orchestrator Pipeline] Failed to generate embeddings:`, error);
+    generateExecutionEmbeddings(executionId).catch((error: any) => {
+      logger.error(`[Orchestrator Pipeline] Failed to generate embeddings:`, {
+        executionId,
+        error: error.message,
+        stack: error.stack,
+        errorName: error.name,
+      });
       // Don't throw - embedding generation is non-critical
     });
+
+    // Create memory for successful execution (Phase 3)
+    try {
+      const finalExecution = await OrchestratorExecution.findById(executionId);
+      if (finalExecution && finalExecution.status === 'completed') {
+        // Get metrics to determine if this is a high-quality execution
+        const metrics = await PerformanceMetrics.findOne({ executionId });
+        const quality = metrics?.quality?.outputCompleteness || 0;
+        const confidence = metrics?.confidence?.overall || 0;
+
+        // Only create memory for high-quality successful executions
+        if (quality >= 70 && confidence >= 70) {
+          const memoryTitle = `Successful execution: ${userQuery.substring(0, 50)}${userQuery.length > 50 ? '...' : ''}`;
+          const memoryDescription = `Successfully completed execution with quality score ${quality.toFixed(1)}% and confidence ${confidence.toFixed(1)}%`;
+          
+          await createMemory(
+            executionId,
+            execution.orchestratorId.toString(),
+            'success',
+            memoryTitle,
+            memoryDescription,
+            userQuery,
+            {
+              thought: finalExecution.results?.thought,
+              plan: finalExecution.results?.plan,
+              execution: finalExecution.results?.execution,
+              summary: finalExecution.results?.summary,
+            },
+            finalExecution.results?.summary,
+            ['success', 'completed', finalExecution.classification?.category || 'general']
+          );
+          
+          logger.info(`[Orchestrator Pipeline] Created memory for successful execution`, {
+            executionId,
+            quality,
+            confidence,
+          });
+        } else {
+          logger.debug(`[Orchestrator Pipeline] Skipping memory creation - quality or confidence too low`, {
+            executionId,
+            quality,
+            confidence,
+          });
+        }
+      }
+    } catch (error: any) {
+      logger.error(`[Orchestrator Pipeline] Failed to create memory:`, {
+        executionId,
+        error: error.message,
+        stack: error.stack,
+        errorName: error.name,
+      });
+      // Don't throw - memory creation is non-critical
+    }
 
     if (res) {
       sendSSEEvent(res, OrchestratorEventType.SUMMARY, {
@@ -810,6 +1039,25 @@ export async function runOrchestratorPipeline(
       executionCode: ExecutionCode.ORCHESTRATION_FAILED,
       executionMessage: error.message || 'Orchestration failed',
     });
+
+    // Store partial metrics even for failed executions
+    if (executionMetrics.apiCalls > 0) {
+      try {
+        await execution.updateOne({
+          $set: {
+            'metrics.apiCalls': executionMetrics.apiCalls,
+            'metrics.tokenUsage': executionMetrics.tokenUsage,
+            'metrics.phaseMetrics': executionMetrics.phaseMetrics,
+          },
+        });
+        logger.info(`[Orchestrator Pipeline] Stored partial execution metrics for failed execution`, {
+          executionId,
+          apiCalls: executionMetrics.apiCalls,
+        });
+      } catch (error: any) {
+        logger.error(`[Orchestrator Pipeline] Failed to store partial execution metrics:`, error);
+      }
+    }
 
     // Collect performance metrics even for failed executions
     await collectMetrics(executionId).catch((error) => {

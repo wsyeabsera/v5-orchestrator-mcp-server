@@ -159,9 +159,75 @@ export async function enhancePrompt(
     
     // Step 3: Add learned patterns (if available)
     if (includePatterns) {
-      // TODO: Integrate with pattern recognition system
-      // const patterns = await getRelevantPatterns(userQuery, orchestratorId);
-      // enhancedPrompt += formatPatterns(patterns);
+      logger.debug(`[PromptEnhancer] Step 3: Retrieving learned patterns`);
+      try {
+        const { ExecutionPattern } = await import('../models/ExecutionPattern.js');
+        const { generateEmbedding } = await import('../utils/embeddings.js');
+        const { searchSimilarExecutions } = await import('../utils/pinecone.js');
+        
+        // Generate embedding for query to find relevant patterns
+        const queryEmbedding = await generateEmbedding(userQuery);
+        
+        // Search for similar executions to find patterns
+        const similarExecutions = await searchSimilarExecutions(
+          queryEmbedding,
+          10,
+          {
+            orchestratorId,
+            status: 'completed',
+            type: 'combined',
+          }
+        );
+        
+        if (similarExecutions.length > 0) {
+          // Get patterns that match these executions
+          // Convert executionIds to ObjectIds if needed
+          const mongoose = await import('mongoose');
+          const executionIds = similarExecutions
+            .map(e => e.executionId)
+            .filter(id => mongoose.Types.ObjectId.isValid(id))
+            .map(id => new mongoose.Types.ObjectId(id));
+          
+          const patterns = executionIds.length > 0
+            ? await ExecutionPattern.find({
+                'examples.executionIds': { $in: executionIds },
+                patternType: 'success',
+                ...(orchestratorId ? { orchestratorId: new mongoose.Types.ObjectId(orchestratorId) } : {}),
+              }).limit(3)
+            : [];
+          
+          if (patterns.length > 0) {
+            const beforeLength = enhancedPrompt.length;
+            const patternText = `\n\n## Learned Patterns from Similar Successful Executions\n\n`;
+            const patternDetails = patterns.map((pattern, index) => {
+              const warnings = pattern.recommendations?.warnings;
+              return `**Pattern ${index + 1}: ${pattern.name}**\n` +
+                     `- Type: ${pattern.patternType}\n` +
+                     `- Success Rate: ${(pattern.statistics.successRate * 100).toFixed(1)}%\n` +
+                     `- Average Confidence: ${(pattern.statistics.averageConfidence * 100).toFixed(1)}%\n` +
+                     (warnings && warnings.length > 0 
+                       ? `- Warnings: ${warnings.join(', ')}\n`
+                       : '');
+            }).join('\n');
+            
+            enhancedPrompt += patternText + patternDetails;
+            const afterLength = enhancedPrompt.length;
+            
+            logger.info(`[PromptEnhancer] Added ${patterns.length} learned patterns (prompt length: ${beforeLength} → ${afterLength}, +${afterLength - beforeLength} chars)`);
+          } else {
+            logger.debug(`[PromptEnhancer] No patterns found for similar executions`);
+          }
+        }
+      } catch (error: any) {
+        logger.error('[PromptEnhancer] Failed to retrieve patterns:', {
+          error: error.message,
+          stack: error.stack,
+          errorName: error.name,
+          orchestratorId,
+          phase,
+        });
+        // Continue without patterns
+      }
     }
     
     // Step 3.5: Add memories from memory bank
@@ -197,7 +263,13 @@ export async function enhancePrompt(
         logger.debug(`[PromptEnhancer] No memories found (minEffectiveness: 70)`);
       }
     } catch (error: any) {
-      logger.warn('[PromptEnhancer] Failed to retrieve memories:', error.message);
+      logger.error('[PromptEnhancer] Failed to retrieve memories:', {
+        error: error.message,
+        stack: error.stack,
+        errorName: error.name,
+        orchestratorId,
+        phase,
+      });
       // Continue without memories
     }
     

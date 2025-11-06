@@ -79,10 +79,24 @@ export async function generateExecutionEmbeddings(executionId: string): Promise<
       }
     );
     
-    logger.info(`[EmbeddingService] Successfully generated and stored embeddings for execution: ${executionId}`);
+    logger.info(`[EmbeddingService] Successfully generated and stored embeddings for execution: ${executionId}`, {
+      executionId,
+      embeddingsGenerated: Object.keys(embeddings).length,
+      hasQuery: !!embeddings.query,
+      hasThought: !!embeddings.thought,
+      hasPlan: !!embeddings.plan,
+      hasSummary: !!embeddings.summary,
+      hasCombined: !!embeddings.combined,
+    });
   } catch (error: any) {
-    logger.error(`[EmbeddingService] Error generating embeddings for execution ${executionId}:`, error);
-    throw error;
+    logger.error(`[EmbeddingService] Error generating embeddings for execution ${executionId}:`, {
+      executionId,
+      error: error.message,
+      stack: error.stack,
+      errorName: error.name,
+    });
+    // Don't throw - embedding generation is non-critical
+    // This allows execution to continue even if embeddings fail
   }
 }
 

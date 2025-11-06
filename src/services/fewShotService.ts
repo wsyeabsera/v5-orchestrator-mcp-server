@@ -28,16 +28,24 @@ export async function extractFewShotExamples(
   query: string,
   phase: 'thought' | 'plan' | 'execution' | 'summary',
   limit: number = 3,
-  orchestratorId?: string
+  orchestratorId?: string,
+  options?: {
+    useFallback?: boolean;
+    minSimilarity?: number; // Lower threshold for first executions
+  }
 ): Promise<FewShotContext> {
   try {
     logger.info(`[FewShotService] Extracting examples for phase: ${phase}, query: ${query.substring(0, 50)}...`);
     
-    // Find similar successful executions
+    // Find similar successful executions with fallback support
     const similarExecutions = await findSimilarSuccessfulExecutions(
       query,
       limit * 2, // Get more to filter
-      orchestratorId
+      orchestratorId,
+      {
+        useFallback: options?.useFallback !== false, // Default true
+        minSimilarity: options?.minSimilarity || 0.3, // Lower threshold for first executions
+      }
     );
     
     // Extract examples based on phase
@@ -206,21 +214,26 @@ export async function getSmartFewShotExamples(
   phase: 'thought' | 'plan' | 'execution' | 'summary',
   orchestratorId?: string,
   options?: {
-    minSimilarity?: number; // Minimum similarity threshold (default: 0.7)
+    minSimilarity?: number; // Minimum similarity threshold (default: 0.3 for first executions, 0.7 otherwise)
     maxExamples?: number; // Maximum examples (default: 3)
     requireHighQuality?: boolean; // Only include high-quality examples (default: false)
+    useFallback?: boolean; // Use MongoDB fallback (default: true)
   }
 ): Promise<FewShotContext> {
-  const minSimilarity = options?.minSimilarity || 0.7;
+  const minSimilarity = options?.minSimilarity || 0.3; // Lower default for first executions
   const maxExamples = options?.maxExamples || 3;
   const requireHighQuality = options?.requireHighQuality || false;
   
-  // Get examples
+  // Get examples with fallback support
   const context = await extractFewShotExamples(
     query,
     phase,
     maxExamples * 2, // Get more to filter
-    orchestratorId
+    orchestratorId,
+    {
+      useFallback: options?.useFallback !== false,
+      minSimilarity: minSimilarity * 0.7, // Even lower for extraction, filter later
+    }
   );
   
   // Filter by similarity
